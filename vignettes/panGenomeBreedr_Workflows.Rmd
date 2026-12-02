@@ -83,7 +83,7 @@ To handle massive datasets efficiently, `panGB` offers two flexible ways to acce
 The examples used throughout this documentation are based on a curated, pangenome-scale variant resource for Sorghum. This dataset was derived from whole-genome resequencing data of **1,676 sorghum lines**. Variant calling was performed using version **v5.1** of the **BTx623** reference genome, and the resulting SNP and INDEL variants were functionally annotated using **snpEff**.
 
 Download the zipped archive of the database below:
-[here](https://drive.google.com/file/d/1L97pKk2RZt3CiUkl-8IRwpEIT1rN7YsS/view?usp=sharing).
+[here](https://drive.google.com/drive/folders/1Z-LF28lsuNSe9J0GJAdSyL1A-uuMie0g?usp=drive_link).
 
 ## Recommended Schema for the Parquet / DuckDB Database
 The database contains the following four key tables:

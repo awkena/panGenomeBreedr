@@ -79,7 +79,7 @@ genome, and the resulting SNP and INDEL variants were functionally
 annotated using **snpEff**.
 
 Download the zipped archive of the database below:
-[here](https://drive.google.com/file/d/1L97pKk2RZt3CiUkl-8IRwpEIT1rN7YsS/view?usp=sharing).
+[here](https://drive.google.com/drive/folders/1Z-LF28lsuNSe9J0GJAdSyL1A-uuMie0g?usp=drive_link).
 
 ### Recommended Schema for the Parquet / DuckDB Database
 
