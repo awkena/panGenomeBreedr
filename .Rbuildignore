@@ -5,4 +5,4 @@
 ^docs$
 ^pkgdown$
 ^\.positai$
-^\.claude$
+^cran-comments\.md$

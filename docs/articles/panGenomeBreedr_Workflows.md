@@ -699,14 +699,14 @@ this stage, individual lines are approaching homozygosity across most of
 the genome, but the introgressed donor segments remain identifiable,
 similar in principle to a Heterogeneous Inbred Family (HIF).
 
-This population structure is intentionally *not* suited for de novo QTL
-mapping: it is a fragmented collection of targeted crosses rather than a
-large, balanced mapping population. What it is very well suited for is
-**validation**. Because the pangenomic variants present in each donor
-and recurrent parent are already known, PCILs act as precision test
-benches — you can pull lines segregating for a specific locus, with
-minimal background noise, to validate a KASP marker or confirm that a
-candidate variant behaves as expected.
+Although it is a collection of targeted crosses rather than a single
+balanced mapping population, this population structure can be used for
+trait mapping, including both QTL mapping and GWAS. It is also very well
+suited for **validation**. Because the pangenomic variants present in
+each donor and recurrent parent are already known, PCILs act as
+precision test benches — you can pull lines segregating for a specific
+locus, with minimal background noise, to validate a KASP marker or
+confirm that a candidate variant behaves as expected.
 
 The hierarchy in the PCIL metadata reflects this design: `clan` (the RP
 background) → `family` (a specific RP × DP cross) → `sample_id` (an
