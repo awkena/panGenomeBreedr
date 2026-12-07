@@ -828,7 +828,7 @@ knitr::kable(geno_high_filtered[, 1:8],
              escape = FALSE)
 ```
 
-```{r, echo = TRUE}
+```{r, echo = TRUE, eval = FALSE}
 # Example to design a KASP marker on a HIGH impact Deletion variant
 library(panGenomeBreedr)
 path <- tempdir() # (default directory for saving alignment outputs)
@@ -899,7 +899,7 @@ If `save_alignment = TRUE`, a **PDF plot** of sequence alignment will be saved t
 
 The required sequence for submission to Intertek for the designed KASP marker is shown in Table 11.
 
-```{r, echo = FALSE}
+```{r, echo = FALSE, eval = FALSE}
 library(knitr)
 knitr::kable(intertek_table,
              caption = 'Table 11: Intertek-formatted table for KASP markers.',
@@ -912,7 +912,13 @@ knitr::kable(intertek_table,
 
 
 
+<div style="overflow-x: auto;">
 
+| S/no | SNP Name* | Alternative ID | SNP* | Sequence* | Trait | Gene/QTL | Chromosome Number | Chromosome Position | Reference Allele | Alternative Allele | Owner* | Published/Restricted* | Reference | SNP Geographical/Strain Relevance | Comments |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| 1 | Sbv5.1_05_75106156_I | | GTAT/- | `AACCACCGCCACTTCACCGCCGGCGCCGGGGACGACGGCTGCTGGCGCAGAGTAGCAAGTAGTAGTACTCATGCTGCTGCCTGCTGGTGTGTTTCGTATC[GTAT/-]GTAGGTGCCTATAAGAGTTTACATGCATGCATCAAAACTAAGGATCCCTCAATGTATGCATGACAGTTCAAAGAAGGCAACAAGGAAGAATTGCTTGCAT` | Stay-green | lgs1 | 05 | 75106156 | GTAT | - | Green Evolution | Restricted | | | |
+
+</div>
 
 
 
