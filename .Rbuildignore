@@ -6,3 +6,5 @@
 ^pkgdown$
 ^\.positai$
 ^cran-comments\.md$
+^codecov\.yml$
+^\.github$

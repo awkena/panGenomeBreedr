@@ -5,6 +5,8 @@
 
 <!-- badges: start -->
 
+[![Codecov test
+coverage](https://codecov.io/gh/awkena/panGenomeBreedr/graph/badge.svg)](https://app.codecov.io/gh/awkena/panGenomeBreedr)
 <!-- badges: end -->
 
 `panGenomeBreedr` (`panGB`) is conceptualized to be a unified, crop
