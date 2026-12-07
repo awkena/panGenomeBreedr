@@ -7,6 +7,7 @@
 
 [![Codecov test
 coverage](https://codecov.io/gh/awkena/panGenomeBreedr/graph/badge.svg)](https://app.codecov.io/gh/awkena/panGenomeBreedr)
+[![R-CMD-check](https://github.com/awkena/panGenomeBreedr/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/awkena/panGenomeBreedr/actions/workflows/R-CMD-check.yaml)
 <!-- badges: end -->
 
 `panGenomeBreedr` (`panGB`) is conceptualized to be a unified, crop
