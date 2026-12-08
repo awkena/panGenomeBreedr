@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>panGenomeBreedr_Workflows • panGenomeBreedr</title>
+<title>panGenomeBreedr Workflows • panGenomeBreedr</title>
 <!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png">
 <link rel="icon" type="”image/svg+xml”" href="../favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
@@ -15,7 +15,7 @@
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="panGenomeBreedr_Workflows">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="panGenomeBreedr Workflows">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -52,7 +52,7 @@
 
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
-      <img src="../logo.png" class="logo" alt=""><h1>panGenomeBreedr_Workflows</h1>
+      <img src="../logo.png" class="logo" alt=""><h1>panGenomeBreedr Workflows</h1>
             
       
       <small class="dont-index">Source: <a href="https://github.com/awkena/panGenomeBreedr/blob/HEAD/vignettes/panGenomeBreedr_Workflows.Rmd" class="external-link"><code>vignettes/panGenomeBreedr_Workflows.Rmd</code></a></small>
@@ -61,9 +61,6 @@
 
     
     
-<!-- README.md is generated from README.Rmd. Please edit that file -->
-<!-- badges: start -->
-<!-- badges: end -->
 <div class="section level2">
 <h2 id="table-of-contents">Table of contents<a class="anchor" aria-label="anchor" href="#table-of-contents"></a>
 </h2>
@@ -83,10 +80,10 @@ Schema for the Parquet / DuckDB Database</a></li>
 to Online Database with a Custom API Endpoint</a></li>
 <li><a href="#visualizing-variant-hotspots-and-gene-models-with-pangb">Visualizing
 Variant Hotspots and Gene Models with panGB</a></li>
-<li><a href="#filter-variants-by-allele-frequency">Filter Variants by
-Allele Frequency</a></li>
 <li><a href="#summarize-snpeff-annotation-and-impact">Summarize SnpEff
 Annotation and Impact</a></li>
+<li><a href="#filter-variants-by-allele-frequency">Filter Variants by
+Allele Frequency</a></li>
 <li><a href="#evaluating-linkage-disequilibrium-for-marker-design">Evaluating
 Linkage Disequilibrium for Marker Design</a></li>
 </ul>
@@ -136,9 +133,9 @@ computationally expensive and inefficient, especially when scaling up to
 pangenome-level datasets. To overcome this bottleneck, the variant
 discovery pipeline in <code>panGenomeBreedr</code> (<code>panGB</code>)
 relies entirely on an optimized relational database architecture.</p>
-<p>This design guarantees efficient querying and HPC-independent
-accessibility, standardizing and accelerating the path from raw variant
-files to functional marker development.</p>
+<p>This design keeps queries fast, removes the need for an HPC cluster,
+and standardizes the path from raw variant files to functional marker
+development.</p>
 <div class="section level3">
 <h3 id="database-architecture-options">Database Architecture Options<a class="anchor" aria-label="anchor" href="#database-architecture-options"></a>
 </h3>
@@ -148,8 +145,8 @@ flexible ways to access your data:</p>
 <li>
 <strong>Local Database (Parquet/DuckDB):</strong> Work directly on
 your local machine using an optimized, columnar file format. This option
-is incredibly fast, requires no complex server setup, and is ideal for
-working offline or on standard personal computers.</li>
+is fast, requires no complex server setup, and is ideal for working
+offline or on standard personal computers.</li>
 <li>
 <strong>Cloud Database:</strong> Connect to a central database
 securely hosted on the cloud. This allows multiple researchers to
@@ -354,17 +351,22 @@ management and accelerate targeted crop improvement.</p>
 <div class="section level3">
 <h3 id="database-creation">Database Creation<a class="anchor" aria-label="anchor" href="#database-creation"></a>
 </h3>
-<p>We generated the curated database using a custom workflow that:</p>
+<p>We generated the curated database using a custom workflow (not yet
+part of the package) that:</p>
 <ol style="list-style-type: decimal">
 <li>Parses a multi-sample VCF file annotated by snpEff.</li>
 <li>Extracts variant, annotation, and genotype data.</li>
-<li>Writes the data into a highly compressed, normalized Parquet file
-tree (<code>variants.parquet</code>, <code>annotations.parquet</code>,
-<code>genotypes.parquet</code>, <code>metadata.parquet</code>).</li>
+<li>Writes the data into compressed, normalized Parquet tables
+(<code>variants.parquet</code>, <code>annotations.parquet</code>,
+<code>metadata.parquet</code>, and the genotypes). In the full database,
+genotypes are partitioned by chromosome
+(<code>genotypes_partitioned/chrom=ChrNN/</code>) so that region queries
+only read the files they need.</li>
 </ol>
-<p>A prebuilt mini example database directory
-(<code>mini_curated_sorghum_variant_resource</code>) is included in the
-<code>extdata/</code> folder of the package.</p>
+<p>A small example database (<code>pangenome_scale_db</code>), with the
+same layout plus a slice of the PCIL data, is included in the
+<code>extdata/</code> folder of the package and is used throughout this
+vignette.</p>
 </div>
 <div class="section level3">
 <h3 id="database-querying">Database Querying<a class="anchor" aria-label="anchor" href="#database-querying"></a>
@@ -1006,9 +1008,8 @@ Pangenome-Scale Variant Resource</strong>.</p>
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://awkena.github.io/panGenomeBreedr/">panGenomeBreedr</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># 1. Point the package to your custom API endpoint</span></span>
-<span><span class="fu"><a href="../reference/set_api_url.html">set_api_url</a></span><span class="op">(</span><span class="st">"http://132.145.61.28:8000"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; panGenomeBreedr API endpoint successfully set to: http://132.145.61.28:8000</span></span>
-<span><span class="co">#&gt; panGenomeBreedr API endpoint successfully set to: http://132.145.61.28:8000</span></span>
+<span><span class="fu"><a href="../reference/set_api_url.html">set_api_url</a></span><span class="op">(</span><span class="st">"https://your-server.example.org"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; panGenomeBreedr API endpoint successfully set to: https://your-server.example.org</span></span>
 <span></span>
 <span><span class="co"># 2. Query your private database exactly as you normally would</span></span>
 <span><span class="va">test_gt_private</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fetch_table_region.html">fetch_table_region</a></span><span class="op">(</span></span>
@@ -1025,7 +1026,7 @@ Pangenome-Scale Variant Resource</strong>.</p>
 </h3>
 <p>panGB allows users to mine the sorghum parquet-backed pangenome-scale
 variant database to identify putative causal mutations for candidate
-genes annotated in the a GFF3 file for sorghum (V5.1). panGB streamlines
+genes annotated in a GFF3 file for sorghum (V5.1). panGB streamlines
 this process by providing seamless integration between genomic
 annotations in the GFF3 file, the remote pangenome-scale variant
 database, and dynamic visualizations.</p>
@@ -1104,15 +1105,14 @@ the candidate gene.</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/message.html" class="external-link">message</a></span><span class="op">(</span><span class="st">"Insufficient data retrieved to generate the hotspot plot."</span><span class="op">)</span></span>
 <span><span class="op">}</span></span></code></pre></div>
 <div class="figure">
-<img src="figures/gene_model_variant_hotspot-1.png" class="r-plt" alt="Fig. 1. Genomic distribution and functional annotation of candidate gene, Sobic.005G213600, generated by panGB. The plot visualizes the snpEff annotations for 102 unique variants (75 SNPs, 27 INDELs) mapped across the gene model for Sobic.005G213600. Variant shape denotes type (circles for SNPs, triangles for INDELs), point size reflects Minor Allele Frequency (MAF), and color indicates the maximum predicted functional impact relative to the 5' UTR, coding sequence (CDS), and 3' UTR regions." width="100%"><p class="caption">
+<img src="figures/gene_model_variant_hotspot-1.png" class="r-plt" alt="Fig. 1. Genomic distribution and functional annotation of candidate gene, Sobic.005G213600, generated by panGB. The plot shows the snpEff annotations for all variants mapped across the gene model for Sobic.005G213600. Variant shape denotes type (circles for SNPs, triangles for INDELs), point size reflects Minor Allele Frequency (MAF), and color indicates the maximum predicted functional impact relative to the 5' UTR, coding sequence (CDS), and 3' UTR regions." width="100%"><p class="caption">
 Fig. 1. Genomic distribution and functional annotation of candidate
-gene, Sobic.005G213600, generated by panGB. The plot visualizes the
-snpEff annotations for 102 unique variants (75 SNPs, 27 INDELs) mapped
-across the gene model for Sobic.005G213600. Variant shape denotes type
-(circles for SNPs, triangles for INDELs), point size reflects Minor
-Allele Frequency (MAF), and color indicates the maximum predicted
-functional impact relative to the 5’ UTR, coding sequence (CDS), and 3’
-UTR regions.
+gene, Sobic.005G213600, generated by panGB. The plot shows the snpEff
+annotations for all variants mapped across the gene model for
+Sobic.005G213600. Variant shape denotes type (circles for SNPs,
+triangles for INDELs), point size reflects Minor Allele Frequency (MAF),
+and color indicates the maximum predicted functional impact relative to
+the 5’ UTR, coding sequence (CDS), and 3’ UTR regions.
 </p>
 </div>
 </div>
@@ -1149,7 +1149,7 @@ genomic intervals of interest.</p>
 <span><span class="co">#&gt; Successfully disconnected from the local database. Memory cleared.</span></span></code></pre></div>
 <table class="table">
 <caption>
-Annotation summary for variants within the genomic range.
+Table 3: Annotation summary for variants within the genomic range.
 </caption>
 <thead><tr>
 <th style="text-align:left;">
@@ -1233,7 +1233,8 @@ SNP
 </table>
 <table class="table">
 <caption>
-Functional impact summary for variants within the genomic range.
+Table 4: Functional impact summary for variants within the genomic
+range.
 </caption>
 <thead><tr>
 <th style="text-align:left;">
@@ -1355,7 +1356,7 @@ function, as shown below:</p>
 <span><span class="co">#&gt; Successfully disconnected from the local database. Memory cleared.</span></span></code></pre></div>
 <table class="table">
 <caption>
-HIGH impact variants within a defined genomic range.
+Table 5: HIGH impact variants within a defined genomic range.
 </caption>
 <thead><tr>
 <th style="text-align:left;">
@@ -1812,7 +1813,7 @@ function is shown in the code snippet below:</p>
 <span><span class="co">#&gt; Successfully disconnected from the local database. Memory cleared.</span></span></code></pre></div>
 <table class="table">
 <caption>
-Table 3: Filtered variants from the local database.
+Table 6: Filtered variants from the local database.
 </caption>
 <thead><tr>
 <th style="text-align:left;">
@@ -1952,7 +1953,7 @@ across the target region:</p>
 <span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <caption>
-Table 4: Pairwise Linkage Disequilibrium (LD) metrics for causal
+Table 7: Pairwise Linkage Disequilibrium (LD) metrics for causal
 variants.
 </caption>
 <thead><tr>
@@ -2183,10 +2184,15 @@ output haploblock table.</p>
 <span></span>
 <span><span class="co"># Render the plot</span></span>
 <span><span class="va">ld_haplo_plot</span><span class="op">$</span><span class="va">plot</span></span></code></pre></div>
-<p><img src="figures/ld_plot-1.png" class="r-plt" alt="" width="100%" style="display: block; margin: auto;"></p>
+<div class="figure" style="text-align: center">
+<img src="figures/ld_plot-1.png" class="r-plt" alt="Fig. 2. Geodesic LD landscape around the filtered HIGH impact variants. Arcs join variant pairs with R² ≥ 0.95." width="100%"><p class="caption">
+Fig. 2. Geodesic LD landscape around the filtered HIGH impact variants.
+Arcs join variant pairs with R² ≥ 0.95.
+</p>
+</div>
 <table class="table">
 <caption>
-Table 5: Haplotype Blocks Identified via LD Mapping
+Table 8: Haplotype Blocks Identified via LD Mapping
 </caption>
 <thead><tr>
 <th style="text-align:left;">
@@ -2271,21 +2277,22 @@ variant of interest.</p>
 backgrounds — <strong>Macia</strong>, <strong>Mota Maradi</strong>,
 <strong>CSM-63</strong>, and <strong>IRAT204</strong> — to a diverse
 panel of donor parents (DPs) carrying traits of interest, followed by
-backcrossing and selfing to the BC1F3/BC1F4 generation. At this stage,
+one backcross and selfing to the BC1F4/BC1F5 generation. At this stage,
 individual lines are approaching homozygosity across most of the genome,
 but the introgressed donor segments remain identifiable, similar in
 principle to a Heterogeneous Inbred Family (HIF).</p>
 <p>Although it is a collection of targeted crosses rather than a single
-balanced mapping population, this population structure can be used for
-trait mapping, including both QTL mapping and GWAS. It is also very well
-suited for <strong>validation</strong>. Because the pangenomic variants
-present in each donor and recurrent parent are already known, PCILs act
-as precision test benches — you can pull lines segregating for a
-specific locus, with minimal background noise, to validate a KASP marker
-or confirm that a candidate variant behaves as expected.</p>
+balanced mapping population, this structure could also support trait
+mapping (QTL mapping or GWAS), although <code>panGB</code> does not yet
+provide mapping functions. It is especially well suited for
+<strong>validation</strong>. Because the pangenomic variants present in
+each donor and recurrent parent are already known, PCILs act as
+precision test benches — you can pull lines segregating for a specific
+locus, with minimal background noise, to validate a KASP marker or
+confirm that a candidate variant behaves as expected.</p>
 <p>The hierarchy in the PCIL metadata reflects this design:
 <code>clan</code> (the RP background) → <code>family</code> (a specific
-RP × DP cross) → <code>sample_id</code> (an individual BC1F3/F4 line).
+RP × DP cross) → <code>sample_id</code> (an individual BC1F4/F5 line).
 The <code>pedigree_cn</code> column documents the full backcross history
 as a string (e.g. <code>(Mota Maradi*2/Tx2911)-B-15</code>).</p>
 </div>
@@ -2412,7 +2419,7 @@ Annotation and Impact</a>.</p>
 <span><span class="co">#&gt; Successfully disconnected from the local database. Memory cleared.</span></span></code></pre></div>
 <table class="table">
 <caption>
-Table 6: HIGH/MODERATE impact annotations for Sobic.003G421300.
+Table 9: HIGH/MODERATE impact annotations for Sobic.003G421300.
 </caption>
 <thead><tr>
 <th style="text-align:left;">
@@ -2628,7 +2635,7 @@ screening.</p>
 <span><span class="co">#&gt; Successfully disconnected from the local database. Memory cleared.</span></span></code></pre></div>
 <table class="table">
 <caption>
-Table 7: PCIL donor family summary for the selected variants.
+Table 10: PCIL donor family summary for the selected variants.
 </caption>
 <thead><tr>
 <th style="text-align:left;">
@@ -2767,7 +2774,7 @@ carriers.</p>
 <span><span class="co">#&gt; Using +/- 0 bp window around positions</span></span></code></pre></div>
 <table class="table">
 <caption>
-Table 8: Top-ranked PCIL positive (carrier) lines per target region.
+Table 11: Top-ranked PCIL positive (carrier) lines per target region.
 </caption>
 <thead><tr>
 <th style="text-align:left;">
@@ -2958,8 +2965,8 @@ Mota Maradi/SC49
 <code class="sourceCode R"><span><span class="va">positive_plots</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/plot_pcil_positive.html">plot_pcil_positive</a></span><span class="op">(</span>pcil_positive_result <span class="op">=</span> <span class="va">pcil_pos_pcv</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">positive_plots</span><span class="op">[[</span><span class="st">"SNP_Chr03_79037855"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span></code></pre></div>
 <div class="figure">
-<img src="figures/pcil_positive_plot-1.png" class="r-plt" alt="Fig. 2. Introgression blocks (grey bars) for all PCIL lines carrying the target region on SNP_Chr03_79037855. The red line marks the exact variant position." width="100%"><p class="caption">
-Fig. 2. Introgression blocks (grey bars) for all PCIL lines carrying the
+<img src="figures/pcil_positive_plot-1.png" class="r-plt" alt="Fig. 3. Introgression blocks (grey bars) for all PCIL lines carrying the target region on SNP_Chr03_79037855. The red line marks the exact variant position." width="100%"><p class="caption">
+Fig. 3. Introgression blocks (grey bars) for all PCIL lines carrying the
 target region on SNP_Chr03_79037855. The red line marks the exact
 variant position.
 </p>
@@ -2968,8 +2975,8 @@ variant position.
 <code class="sourceCode R"><span><span class="va">best_line_plots</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/plot_pcil_best_lines.html">plot_pcil_best_lines</a></span><span class="op">(</span>pcil_positive_result <span class="op">=</span> <span class="va">pcil_pos_pcv</span>, pcil_data <span class="op">=</span> <span class="va">pcil_data</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">best_line_plots</span><span class="op">[[</span><span class="st">"SNP_Chr03_79037855"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span></code></pre></div>
 <div class="figure">
-<img src="figures/pcil_best_lines_plot-1.png" class="r-plt" alt="Fig. 3. Genome-wide introgression pattern for the top-ranked PCIL positive lines. The rank-1 candidate is highlighted in blue; a clean background elsewhere in the genome indicates minimal unwanted donor DNA." width="100%"><p class="caption">
-Fig. 3. Genome-wide introgression pattern for the top-ranked PCIL
+<img src="figures/pcil_best_lines_plot-1.png" class="r-plt" alt="Fig. 4. Genome-wide introgression pattern for the top-ranked PCIL positive lines. The rank-1 candidate is highlighted in blue; a clean background elsewhere in the genome indicates minimal unwanted donor DNA." width="100%"><p class="caption">
+Fig. 4. Genome-wide introgression pattern for the top-ranked PCIL
 positive lines. The rank-1 candidate is highlighted in blue; a clean
 background elsewhere in the genome indicates minimal unwanted donor DNA.
 </p>
@@ -2996,7 +3003,7 @@ genome-wide cleanliness criteria used for positive selection.</p>
 <span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <caption>
-Table 9: Best-matched PCIL negative control for each positive line.
+Table 12: Best-matched PCIL negative control for each positive line.
 </caption>
 <thead><tr>
 <th style="text-align:left;">
@@ -3145,8 +3152,8 @@ SNP_Chr03_79037855
 <code class="sourceCode R"><span><span class="va">pair_plots</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/plot_pcil_pairs.html">plot_pcil_pairs</a></span><span class="op">(</span>pcil_neg_results <span class="op">=</span> <span class="va">pcil_neg_pcv</span>, pcil_data <span class="op">=</span> <span class="va">pcil_data</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">pair_plots</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span></code></pre></div>
 <div class="figure">
-<img src="figures/pcil_negative_pairs_plot-1.png" class="r-plt" alt="Fig. 4. Genome-wide comparison of a PCIL positive line (magenta) against its ranked negative controls (blue = best match, black = others). The two lines are near-identical everywhere except at the target locus on Chr03, confirming a valid near-isogenic pair." width="100%"><p class="caption">
-Fig. 4. Genome-wide comparison of a PCIL positive line (magenta) against
+<img src="figures/pcil_negative_pairs_plot-1.png" class="r-plt" alt="Fig. 5. Genome-wide comparison of a PCIL positive line (magenta) against its ranked negative controls (blue = best match, black = others). The two lines are near-identical everywhere except at the target locus on Chr03, confirming a valid near-isogenic pair." width="100%"><p class="caption">
+Fig. 5. Genome-wide comparison of a PCIL positive line (magenta) against
 its ranked negative controls (blue = best match, black = others). The
 two lines are near-identical everywhere except at the target locus on
 Chr03, confirming a valid near-isogenic pair.
@@ -3154,8 +3161,10 @@ Chr03, confirming a valid near-isogenic pair.
 </div>
 <p>The resulting positive/negative pairs are near-isogenic at every
 position in the genome except the target locus — exactly the material
-needed to validate a KASP marker for this variant, as demonstrated in
-the next section.</p>
+needed to validate a KASP marker for this variant. Genotyped alongside
+the new marker, carriers and non-carriers act as positive controls with
+known expected genotypes (see <a href="#kasp-marker-validation">KASP
+Marker Validation</a>).</p>
 </div>
 </div>
 <div class="section level2">
@@ -3176,10 +3185,10 @@ polymorphic variants surrounding a focal variant and generates:</p>
 </ul>
 <p>The vcf file must contain the variant ID, Chromosome ID, Position,
 REF and ALT alleles, as well as the genotype data for samples, as shown
-in Table 10:</p>
+in Table 13:</p>
 <table class="table">
 <caption>
-Table 10: Filtered HIGH impact variants for marker development.
+Table 13: Filtered HIGH impact variants for marker development.
 </caption>
 <thead><tr>
 <th style="text-align:left;">
@@ -3296,7 +3305,7 @@ INDEL
 <span><span class="co"># Path to import sorghum genome sequence for Chromosome 5</span></span>
 <span><span class="va">path1</span> <span class="op">&lt;-</span> <span class="st">"https://raw.githubusercontent.com/awkena/panGB/main/Chr05.fa.gz"</span></span>
 <span></span>
-<span><span class="co"># KASP marker design for variant ID: INDEL_Chr05_75106156 in Table 10</span></span>
+<span><span class="co"># KASP marker design for variant ID: INDEL_Chr05_75106156 in Table 13</span></span>
 <span><span class="va">lgs1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/kasp_marker_design.html">kasp_marker_design</a></span><span class="op">(</span>gt_df <span class="op">=</span> <span class="va">geno_high_filtered</span>,</span>
 <span>                           variant_id_col <span class="op">=</span> <span class="st">'variant_id'</span>,</span>
 <span>                           chrom_col <span class="op">=</span> <span class="st">'chrom'</span>,</span>
@@ -3348,10 +3357,10 @@ including a <code>data.frame</code> with marker design metadata:</p>
 </ul>
 <p>If <code>save_alignment = TRUE</code>, a <strong>PDF plot</strong> of
 sequence alignment will be saved to <code>plot_file</code>.</p>
-<figure style="text-align: center;"><img src="figures/alignment.png" width="700" alt="Sequence alignment"><figcaption><em>Fig. 5.</em> Alignment of the 100 bp upstream and downstream
+<figure style="text-align: center;"><img src="figures/alignment.png" width="700" alt="Sequence alignment"><figcaption><em>Fig. 6.</em> Alignment of the 100 bp upstream and downstream
 sequences to the reference genome used for KASP marker design.
 </figcaption></figure><p>The required sequence for submission to Intertek for the designed
-KASP marker is shown in Table 11.</p>
+KASP marker is shown in Table 14.</p>
 <div style="overflow-x: auto;">
 <table class="table">
 <colgroup>
@@ -3493,16 +3502,16 @@ ggplot objects that can be accessed individually:</p>
 <span><span class="co"># Overall call rate per marker</span></span>
 <span><span class="va">call_rates</span><span class="op">$</span><span class="va">marker_call_rate</span></span></code></pre></div>
 <div class="figure">
-<img src="figures/call_rate-1.png" class="r-plt" alt="Call rate of each KASP marker with its 95% confidence interval. Open circles show the call rate on each master plate." width="100%"><p class="caption">
-Call rate of each KASP marker with its 95% confidence interval. Open
-circles show the call rate on each master plate.
+<img src="figures/call_rate-1.png" class="r-plt" alt="Fig. 7. Call rate of each KASP marker with its 95% confidence interval. Open circles show the call rate on each master plate." width="100%"><p class="caption">
+Fig. 7. Call rate of each KASP marker with its 95% confidence interval.
+Open circles show the call rate on each master plate.
 </p>
 </div>
 <div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">call_rates</span><span class="op">$</span><span class="va">marker_summary</span>, digits <span class="op">=</span> <span class="fl">3</span>,</span>
-<span>             caption <span class="op">=</span> <span class="st">'Call rate summary for each KASP marker.'</span><span class="op">)</span></span></code></pre></div>
-<table style="width:100%;" class="table">
-<caption>Call rate summary for each KASP marker.</caption>
+<span>             caption <span class="op">=</span> <span class="st">'Table 15: Call rate summary for each KASP marker.'</span><span class="op">)</span></span></code></pre></div>
+<table style="width:99%;" class="table">
+<caption>Table 15: Call rate summary for each KASP marker.</caption>
 <colgroup>
 <col width="12%">
 <col width="8%">
@@ -3581,15 +3590,15 @@ circles show the call rate on each master plate.
 <div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">call_rates</span><span class="op">$</span><span class="va">no_call_reason</span></span></code></pre></div>
 <div class="figure">
-<img src="figures/no_call_reason-1.png" class="r-plt" alt="Reasons why wells were not called for each marker." width="100%"><p class="caption">
-Reasons why wells were not called for each marker.
+<img src="figures/no_call_reason-1.png" class="r-plt" alt="Fig. 8. Reasons why wells were not called for each marker." width="100%"><p class="caption">
+Fig. 8. Reasons why wells were not called for each marker.
 </p>
 </div>
 <div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">call_rates</span><span class="op">$</span><span class="va">plate_call_rate</span></span></code></pre></div>
 <div class="figure">
-<img src="figures/plate_call_rate-1.png" class="r-plt" alt="Call rate of each marker on each master plate." width="100%"><p class="caption">
-Call rate of each marker on each master plate.
+<img src="figures/plate_call_rate-1.png" class="r-plt" alt="Fig. 9. Call rate of each marker on each master plate." width="100%"><p class="caption">
+Fig. 9. Call rate of each marker on each master plate.
 </p>
 </div>
 <p>Markers snpSB00803 and snpSB00804 pass the 95% threshold. snpSB00805
@@ -3606,7 +3615,7 @@ in <code>panGB</code> as shown in the code snippet below:</p>
 <div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Assign KASP fluorescence colors using the kasp_color() function</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://awkena.github.io/panGenomeBreedr/">panGenomeBreedr</a></span><span class="op">)</span></span>
-<span><span class="co"># Create a subet variable called plates: masterplate x snpid</span></span>
+<span><span class="co"># Create a subset variable called plates: masterplate x snpid</span></span>
 <span>  <span class="va">kasp_dat</span><span class="op">$</span><span class="va">plates</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">kasp_dat</span><span class="op">$</span><span class="va">MasterPlate</span>, <span class="st">'_'</span>,</span>
 <span>                                 <span class="va">kasp_dat</span><span class="op">$</span><span class="va">SNPID</span><span class="op">)</span></span>
 <span><span class="va">dat1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/kasp_color.html">kasp_color</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">kasp_dat</span>,</span>
@@ -3658,8 +3667,8 @@ below:</p>
 <span>                    legend.pos.y <span class="op">=</span> <span class="fl">0.75</span><span class="op">)</span></span>
 <span><span class="co">#&gt; $`SE-24-1088_P01_d1_snpSB00804`</span></span></code></pre></div>
 <div class="figure">
-<img src="figures/plate_05_qc_1-1.png" class="r-plt" alt="Fig. 6. Cluster plot for Plate 5 using FAM and HEX colors for grouping observed genotypes." width="100%"><p class="caption">
-Fig. 6. Cluster plot for Plate 5 using FAM and HEX colors for grouping
+<img src="figures/plate_05_qc_1-1.png" class="r-plt" alt="Fig. 10. Cluster plot for Plate 5 using FAM and HEX colors for grouping observed genotypes." width="100%"><p class="caption">
+Fig. 10. Cluster plot for Plate 5 using FAM and HEX colors for grouping
 observed genotypes.
 </p>
 </div>
@@ -3679,15 +3688,15 @@ observed genotypes.
 <span>                  legend.pos.y <span class="op">=</span> <span class="fl">0.75</span><span class="op">)</span></span>
 <span><span class="co">#&gt; $`SE-24-1088_P01_d1_snpSB00804`</span></span></code></pre></div>
 <div class="figure">
-<img src="figures/plate_05_qc_2-1.png" class="r-plt" alt="Fig. 7. Cluster plot for Plate 5 with an overlay of predictions for positive controls." width="100%"><p class="caption">
-Fig. 7. Cluster plot for Plate 5 with an overlay of predictions for
+<img src="figures/plate_05_qc_2-1.png" class="r-plt" alt="Fig. 11. Cluster plot for Plate 5 with an overlay of predictions for positive controls." width="100%"><p class="caption">
+Fig. 11. Cluster plot for Plate 5 with an overlay of predictions for
 positive controls.
 </p>
 </div>
-<p>Color-blind-friendly color combinations are used to visualize
-verified genotype predictions (Figure 6).</p>
-<p>In Figure 7, the three genotype classes are grouped based on plot PCH
-symbols using the FAM and HEX scores for observed genotype calls.</p>
+<p>In Figure 10, the three genotype classes are grouped by FAM and HEX
+colors. In Figure 11, they are grouped by PCH symbols, and
+color-blind-friendly colors show the verified predictions for positive
+controls.</p>
 <p>To simplify the verified prediction overlay for the expected
 genotypes for positive controls, all possible outcomes are divided into
 three categories (TRUE, FALSE, and UNVERIFIED) and color-coded to make
@@ -3696,9 +3705,10 @@ it easier to visualize verified predictions.</p>
 matches the observed genotype call for the sample.</p>
 <p>RED (color code for the FALSE category) means genotype prediction
 does not match the observed genotype call for the sample.</p>
-<p>BEIGE (color code for the UNVERIFIED category) means three things: an
-expected genotype call could not be made before KASP genotyping, or an
-observed genotype call could not be made to verify the prediction.</p>
+<p>BEIGE (color code for the UNVERIFIED category) means either that an
+expected genotype call could not be made before KASP genotyping, or that
+an observed genotype call could not be made to verify the
+prediction.</p>
 <p>Users can set the <code>pdf = TRUE</code> argument to save plots as a
 PDF file in a directory outside R. The <code><a href="../reference/kasp_qc_ggplot.html">kasp_qc_ggplot()</a></code> and
 <code><a href="../reference/kasp_qc_ggplot2.html">kasp_qc_ggplot2()</a></code>functions can generate cluster plots for
@@ -3715,7 +3725,7 @@ above. If this information is not available, set the argument
 </h3>
 <p>The <code><a href="../reference/pred_summary.html">pred_summary()</a></code> function produces a summary of
 predicted genotypes for positive controls in each reaction plate after
-verification (Table 12), as shown in the code snippet below:</p>
+verification (Table 16), as shown in the code snippet below:</p>
 <div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Get prediction summary for all plates</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://awkena.github.io/panGenomeBreedr/">panGenomeBreedr</a></span><span class="op">)</span></span>
@@ -3727,7 +3737,7 @@ verification (Table 12), as shown in the code snippet below:</p>
 <span>                       rate_out <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <caption>
-Table 12: Summary of verified prediction status for samples in plates
+Table 16: Summary of verified prediction status for samples in plates
 </caption>
 <thead><tr>
 <th style="text-align:left;">
@@ -3905,8 +3915,8 @@ function as shown in the code snippet below:</p>
 <span>                    angle <span class="op">=</span> <span class="fl">45</span><span class="op">)</span></span>
 <span><span class="co">#&gt; $snpSB00804</span></span></code></pre></div>
 <div class="figure">
-<img src="figures/barplot-1.png" class="r-plt" alt="Fig. 8. Match/Mismatch rate of predictions for snp: snpSB00804." width="100%"><p class="caption">
-Fig. 8. Match/Mismatch rate of predictions for snp: snpSB00804.
+<img src="figures/barplot-1.png" class="r-plt" alt="Fig. 12. Match/Mismatch rate of predictions for snp: snpSB00804." width="100%"><p class="caption">
+Fig. 12. Match/Mismatch rate of predictions for snp: snpSB00804.
 </p>
 </div>
 </div>
@@ -3915,14 +3925,14 @@ Fig. 8. Match/Mismatch rate of predictions for snp: snpSB00804.
 </h3>
 <p>Users can visualize the observed genotype calls in a plate design
 format using the <code><a href="../reference/plot_plate.html">plot_plate()</a></code> function as depicted in
-Figure 9, using the code snippet below:</p>
+Figure 13, using the code snippet below:</p>
 <div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_plate.html">plot_plate</a></span><span class="op">(</span><span class="va">dat1</span><span class="op">[</span><span class="fl">5</span><span class="op">]</span>, pdf <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="co">#&gt; $`SE-24-1088_P01_d1_snpSB00804`</span></span></code></pre></div>
 <div class="figure">
-<img src="figures/plate_05_design-1.png" class="r-plt" alt="Fig. 9. Observed genotype calls for samples in Plate 5 in a plate design format." width="100%"><p class="caption">
-Fig. 9. Observed genotype calls for samples in Plate 5 in a plate design
-format.
+<img src="figures/plate_05_design-1.png" class="r-plt" alt="Fig. 13. Observed genotype calls for samples in Plate 5 in a plate design format." width="100%"><p class="caption">
+Fig. 13. Observed genotype calls for samples in Plate 5 in a plate
+design format.
 </p>
 </div>
 </div>
@@ -3957,7 +3967,7 @@ and uses single nucleotides to represent homozygous SNP calls.</p>
 </h3>
 <p>To exemplify the steps for creating heatmap, we will use a
 mid-density marker data for three groups of near-isogenic lines (NILs)
-and their parents (Table 13). The NILs and their parents were genotyped
+and their parents (Table 17). The NILs and their parents were genotyped
 using the Agriplex platform. Each NIL group was genotyped using 2421
 markers.</p>
 <p>The imported data frame has the markers as columns and genotyped
@@ -3976,10 +3986,10 @@ embedded in the marker names
 <span><span class="va">geno</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span>file <span class="op">=</span> <span class="va">path1</span>, header <span class="op">=</span> <span class="cn">TRUE</span>, colClasses <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"character"</span><span class="op">)</span><span class="op">)</span> <span class="co"># genotype calls</span></span>
 <span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://yihui.org/knitr/" class="external-link">knitr</a></span><span class="op">)</span></span>
-<span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">geno</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">6</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">10</span><span class="op">]</span>, caption <span class="op">=</span> <span class="st">'Table 13: Agriplex data format'</span>, format <span class="op">=</span> <span class="st">'html'</span>, booktabs <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">geno</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">6</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">10</span><span class="op">]</span>, caption <span class="op">=</span> <span class="st">'Table 17: Agriplex data format'</span>, format <span class="op">=</span> <span class="st">'html'</span>, booktabs <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <caption>
-Table 13: Agriplex data format
+Table 17: Agriplex data format
 </caption>
 <thead><tr>
 <th style="text-align:left;">
@@ -4216,11 +4226,11 @@ wrangling functions for KASP, Agriplex, and DArTag data.</p>
 monomorphic loci from the data.</p>
 <p>Since our imported Agriplex data has informative SNP IDs, we can use
 the <code><a href="../reference/parse_marker_ns.html">parse_marker_ns()</a></code> function to generate a map file
-(Table 14) for the markers. The generated map file is then passed to the
+(Table 18) for the markers. The generated map file is then passed to the
 <code><a href="../reference/proc_kasp.html">proc_kasp()</a></code> function to order the SNP markers according to
 their chromosome numbers and positions.</p>
 <p>The <code><a href="../reference/kasp_numeric.html">kasp_numeric()</a></code> function converts the output of the
-<code><a href="../reference/proc_kasp.html">proc_kasp()</a></code> function into a numeric format (Table 15). The
+<code><a href="../reference/proc_kasp.html">proc_kasp()</a></code> function into a numeric format (Table 19). The
 re-coding to numeric format is done as follows:</p>
 <ul>
 <li>Homozygous for Parent 1 allele = 1.</li>
@@ -4251,7 +4261,7 @@ re-coding to numeric format is done as follows:</p>
 <span><span class="va">map_file</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/order_markers.html">order_markers</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">map_file</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <caption>
-Table 14: Map file for the imported Agriplex data.
+Table 18: Map file for the imported Agriplex data.
 </caption>
 <thead><tr>
 <th style="text-align:left;">
@@ -4399,7 +4409,7 @@ S1_1985365
 <span>                         data_type <span class="op">=</span> <span class="st">'agriplex'</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <caption>
-Table 15: Agriplex data converted to a numeric format.
+Table 19: Agriplex data converted to a numeric format.
 </caption>
 <thead><tr>
 <th style="text-align:left;">
@@ -4693,12 +4703,11 @@ Stg5-|-_3
 </tr>
 </tbody>
 </table>
-<p>All is now set to generate the heatmap (Figure 10) using the
-<code><a href="../reference/cross_qc_ggplot.html">cross_qc_ggplot()</a></code> function, as shown in the code snippet
+<p>All is now set to generate the heatmap (Figure 14) using the
+<code><a href="../reference/cross_qc_heatmap.html">cross_qc_heatmap()</a></code> function, as shown in the code snippet
 below:</p>
 <div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span></span>
-<span><span class="co"># Get prediction summary for snp:snpSB00804</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://awkena.github.io/panGenomeBreedr/">panGenomeBreedr</a></span><span class="op">)</span></span>
 <span><span class="co"># Create a heatmap that compares the parents to progenies</span></span>
 <span><span class="fu"><a href="../reference/cross_qc_heatmap.html">cross_qc_heatmap</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">num_geno</span>,</span>
@@ -4714,19 +4723,19 @@ below:</p>
 <span>                text_size <span class="op">=</span> <span class="fl">15</span><span class="op">)</span></span>
 <span><span class="co">#&gt; $Batch1</span></span></code></pre></div>
 <div class="figure">
-<img src="figures/heatmap1-1.png" class="r-plt" alt="Fig. 10. A heatmap that compares the genetic background of parents and stg5 NIL progenies across all markers." width="100%"><p class="caption">
-Fig. 10. A heatmap that compares the genetic background of parents and
+<img src="figures/heatmap1-1.png" class="r-plt" alt="Fig. 14. A heatmap that compares the genetic background of parents and stg5 NIL progenies across all markers." width="100%"><p class="caption">
+Fig. 14. A heatmap that compares the genetic background of parents and
 stg5 NIL progenies across all markers.
 </p>
 </div>
-<p>The <code><a href="../reference/cross_qc_ggplot.html">cross_qc_ggplot()</a></code> function is a wrapper for
-functions in the <code>ggplot2</code> package.</p>
+<p>The <code><a href="../reference/cross_qc_heatmap.html">cross_qc_heatmap()</a></code> function builds the heatmap with
+<code>ggplot2</code>.</p>
 <p>Users must specify the IDs for the two parents using the
 <code>parents</code> argument. In the code snippet above, the recurrent
 parent is <code>BTx623</code> and the donor parent for the <em>stg5</em>
 locus is <code>BTx642</code>.</p>
-<p>The <code>group_sz</code> argument must be specified to plot the
-heatmap in batches of progenies to avoid cluttering the plot with many
+<p>The <code>group_sz</code> argument can be set to plot the heatmap in
+batches of progenies to avoid cluttering the plot with many
 observations.</p>
 <p>Users can set the <code>pdf = TRUE</code> argument to save plots as a
 PDF file in a directory outside R.</p>
@@ -4735,13 +4744,14 @@ PDF file in a directory outside R.</p>
 <h3 id="trait-introgression-hypothesis-testing">Trait Introgression Hypothesis Testing<a class="anchor" aria-label="anchor" href="#trait-introgression-hypothesis-testing"></a>
 </h3>
 <p>To test the hypothesis that the <em>stg5</em> NIL development was
-effective, we can use the <code><a href="../reference/cross_qc_annotate.html">cross_qc_annotate()</a></code> function to
-generate a heatmap (Figure 11) with an annotation of the position of the
-<em>stg5</em> locus on Chr 1, as shown below:</p>
+effective, we can use the <code>trait_pos</code> argument of
+<code><a href="../reference/cross_qc_heatmap.html">cross_qc_heatmap()</a></code> to generate a heatmap (Figure 15) with
+an annotation of the position of the <em>stg5</em> locus on Chr 1, as
+shown below:</p>
 <div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span></span>
 <span><span class="co">###########################################################################</span></span>
-<span><span class="co"># Subset data for the first 30 markers on Chr 1</span></span>
+<span><span class="co"># Subset data for the first 20 markers on Chr 1</span></span>
 <span><span class="va">stg5_ch1</span> <span class="op">&lt;-</span> <span class="va">num_geno</span><span class="op">[</span>, <span class="va">map_file</span><span class="op">$</span><span class="va">chr</span> <span class="op">==</span> <span class="fl">1</span><span class="op">]</span><span class="op">[</span>,<span class="fl">1</span><span class="op">:</span><span class="fl">20</span><span class="op">]</span> </span>
 <span></span>
 <span><span class="co"># Get the map file for subset data</span></span>
@@ -4763,8 +4773,8 @@ generate a heatmap (Figure 11) with an annotation of the position of the
 <span>                  text_size <span class="op">=</span> <span class="fl">15</span><span class="op">)</span></span>
 <span><span class="co">#&gt; $Batch1</span></span></code></pre></div>
 <div class="figure">
-<img src="figures/heatmap2-1.png" class="r-plt" alt="Fig. 11. Heatmap annotation of the stg5 locus on Chr 1." width="100%"><p class="caption">
-Fig. 11. Heatmap annotation of the stg5 locus on Chr 1.
+<img src="figures/heatmap2-1.png" class="r-plt" alt="Fig. 15. Heatmap annotation of the stg5 locus on Chr 1." width="100%"><p class="caption">
+Fig. 15. Heatmap annotation of the stg5 locus on Chr 1.
 </p>
 </div>
 <p>In the code snippet above, the numeric matrix of genotype calls and
@@ -4778,9 +4788,9 @@ The <code>trait_pos</code> argument was used to specify the position of
 the target locus (<em>stg5</em>) on chromosome one. Users can specify
 the positions of multiple target loci as components of a list object for
 annotation.</p>
-<p>In Figure 11, the color intensity correlates positively with the
+<p>In Figure 15, the color intensity correlates positively with the
 marker density or coverage. Thus, areas with no color (white vertical
-gaps) depicts gaps in the marker coverage in the data.</p>
+gaps) depict gaps in the marker coverage in the data.</p>
 </div>
 <div class="section level3">
 <h3 id="decision-support-for-mabc">Decision Support for MABC<a class="anchor" aria-label="anchor" href="#decision-support-for-mabc"></a>
@@ -4789,9 +4799,9 @@ gaps) depicts gaps in the marker coverage in the data.</p>
 <code>panGB</code> to calculate the proportion of recurrent parent
 background (RPP) fully recovered in backcross progenies.</p>
 <p>It also returns the rpp value for each chromosome.</p>
-<p>In the computation, partially regions are ignored, hence,
+<p>In the computation, partially recovered regions are ignored, so
 heterozygous scores are not used.</p>
-<p>The output for he <code><a href="../reference/calc_rpp_bc.html">calc_rpp_bc()</a></code> function can be passed
+<p>The output of the <code><a href="../reference/calc_rpp_bc.html">calc_rpp_bc()</a></code> function can be passed
 to the <code><a href="../reference/rpp_barplot.html">rpp_barplot()</a></code> function to visualize the computed RPP
 values for progenies as a bar plot. Users can specify an RPP threshold
 to easily identify lines that have RPP values above or equal to the
@@ -4822,13 +4832,13 @@ snippet below:</p>
 <span>            aspect_ratio <span class="op">=</span> <span class="fl">0.5</span>,</span>
 <span>            pdf <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
 <div class="figure">
-<img src="figures/barplot_rpp1-1.png" class="r-plt" alt="Fig. 12. Computed RPP values for the stg5 NILs." width="100%"><p class="caption">
-Fig. 12. Computed RPP values for the stg5 NILs.
+<img src="figures/barplot_rpp1-1.png" class="r-plt" alt="Fig. 16. Computed RPP values for the stg5 NILs." width="100%"><p class="caption">
+Fig. 16. Computed RPP values for the stg5 NILs.
 </p>
 </div>
 <table class="table">
 <caption>
-Table 16: RPP computation across and for each chromosome.
+Table 20: RPP computation across and for each chromosome.
 </caption>
 <thead><tr>
 <th style="text-align:left;">
@@ -5288,7 +5298,7 @@ is the distance between marker
 and marker
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">i+1</annotation></semantics></math>,</li>
 <li>
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mi>u</mi><msubsup><mi>m</mi><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msubsup><msub><mi>d</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">sum_{i=1}^{n-1} d_i</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msubsup><msub><mi>d</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\sum_{i=1}^{n-1} d_i</annotation></semantics></math>
 is the total distance across all segments, used for normalization.</li>
 </ul>
 <p>Let
@@ -5344,7 +5354,7 @@ marker-assisted selection pipelines.</p>
 <h4 id="generate-a-binary-matrix-foreground_select-function">Generate a Binary Matrix: <code>foreground_select()</code>
 function<a class="anchor" aria-label="anchor" href="#generate-a-binary-matrix-foreground_select-function"></a>
 </h4>
-<p>The <code><a href="../reference/foreground_select.html">foreground_select()</a></code> function score Lines for
+<p>The <code><a href="../reference/foreground_select.html">foreground_select()</a></code> function scores lines for the
 presence of favorable alleles by converting raw marker genotype data
 into a binary matrix (1 = favorable allele present, 0 = absent) based on
 a set of trait-predictive markers. The <code><a href="../reference/foreground_select.html">foreground_select()</a></code>
@@ -5374,7 +5384,7 @@ function is shown in the code snippet below:</p>
 <span>                                       select_type <span class="op">=</span> <span class="st">"homo"</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <caption>
-Table 17: Binary matrix of presence or absence of favorable alleles.
+Table 21: Binary matrix of presence or absence of favorable alleles.
 </caption>
 <thead><tr>
 <th style="text-align:left;">
@@ -5567,8 +5577,8 @@ favorable allele for each individual target locus.</p></li>
 <span><span class="co">#&gt; <span style="color: #555555;">Call `lifecycle::last_lifecycle_warnings()` to see where this warning was</span></span></span>
 <span><span class="co">#&gt; <span style="color: #555555;">generated.</span></span></span></code></pre></div>
 <div class="figure">
-<img src="figures/upset_plot1-1.png" class="r-plt" alt="Fig. 13. Visualizing the co-occurrence of favorable alleles across lines." width="100%"><p class="caption">
-Fig. 13. Visualizing the co-occurrence of favorable alleles across
+<img src="figures/upset_plot1-1.png" class="r-plt" alt="Fig. 17. Visualizing the co-occurrence of favorable alleles across lines." width="100%"><p class="caption">
+Fig. 17. Visualizing the co-occurrence of favorable alleles across
 lines.
 </p>
 </div>

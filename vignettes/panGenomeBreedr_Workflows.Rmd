@@ -1,16 +1,12 @@
 ---
-title: "panGenomeBreedr_Workflows"
+title: "panGenomeBreedr Workflows"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{panGenomeBreedr_Workflows}
+  %\VignetteIndexEntry{panGenomeBreedr Workflows}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
-depends:
-  - UpSetR
 ---
 
-
-<!-- README.md is generated from README.Rmd. Please edit that file -->
 
 ```{r, echo=FALSE}
 knitr::opts_chunk$set(
@@ -19,19 +15,13 @@ knitr::opts_chunk$set(
   fig.path = "figures/",
   out.width = "100%"
 )
+
+# Chunks that query the online database or download files only run when
+# building locally (devtools) or the pkgdown site, never on CRAN.
+online_ok <- identical(Sys.getenv("NOT_CRAN"), "true") ||
+  identical(Sys.getenv("IN_PKGDOWN"), "true")
 ```
 
-
-
-
-
-
-
-
-
-
-<!-- badges: start -->
-<!-- badges: end -->
 
 # Table of contents
 
@@ -43,8 +33,8 @@ knitr::opts_chunk$set(
     - [Database Querying](#database-querying)
     - [Connecting to Online Database with a Custom API Endpoint](#connecting-to-online-database-with-a-custom-api-endpoint)
     - [Visualizing Variant Hotspots and Gene Models with panGB](#visualizing-variant-hotspots-and-gene-models-with-pangb)
-    - [Filter Variants by Allele Frequency](#filter-variants-by-allele-frequency)
     - [Summarize SnpEff Annotation and Impact](#summarize-snpeff-annotation-and-impact)
+    - [Filter Variants by Allele Frequency](#filter-variants-by-allele-frequency)
     - [Evaluating Linkage Disequilibrium for Marker Design](#evaluating-linkage-disequilibrium-for-marker-design)
 - [PCIL Selection for Marker Validation](#pcil-selection-for-marker-validation)
     - [PCIL Population Structure](#pcil-population-structure)
@@ -63,20 +53,17 @@ knitr::opts_chunk$set(
     - [Decision Support for Foreground Selection](#decision-support-for-foreground-selection)
 
 
-
 # Variant Discovery
 Directly querying raw snpEff-annotated VCF files from R is computationally expensive and inefficient, especially when scaling up to pangenome-level datasets. To overcome this bottleneck, the variant discovery pipeline in `panGenomeBreedr` (`panGB`) relies entirely on an optimized relational database architecture.  
 
-This design guarantees efficient querying and HPC-independent accessibility, standardizing and accelerating the path from raw variant files to functional marker development.  
-
+This design keeps queries fast, removes the need for an HPC cluster, and standardizes the path from raw variant files to functional marker development.  
 
 
 ## Database Architecture Options
 To handle massive datasets efficiently, `panGB` offers two flexible ways to access your data:
 
-* **Local Database (Parquet/DuckDB):** Work directly on your local machine using an optimized, columnar file format. This option is incredibly fast, requires no complex server setup, and is ideal for working offline or on standard personal computers. 
+* **Local Database (Parquet/DuckDB):** Work directly on your local machine using an optimized, columnar file format. This option is fast, requires no complex server setup, and is ideal for working offline or on standard personal computers. 
 * **Cloud Database:** Connect to a central database securely hosted on the cloud. This allows multiple researchers to simultaneously search massive datasets without downloading heavy files or relying on expensive local hardware.  
-
 
 
 ## Example Database: Curated Sorghum Pangenome-Scale Variant Resource
@@ -142,16 +129,14 @@ This table stores the essential passport and phenotypic data for the samples pre
 > **Note:** We strongly recommend adopting these structured database formats across other crop systems to modernize data management and accelerate targeted crop improvement.
 
 
-
 ## Database Creation
-We generated the curated database using a custom workflow that:
+We generated the curated database using a custom workflow (not yet part of the package) that:
 
 1. Parses a multi-sample VCF file annotated by snpEff.
 2. Extracts variant, annotation, and genotype data.
-3. Writes the data into a highly compressed, normalized Parquet file tree (`variants.parquet`, `annotations.parquet`, `genotypes.parquet`, `metadata.parquet`).
+3. Writes the data into compressed, normalized Parquet tables (`variants.parquet`, `annotations.parquet`, `metadata.parquet`, and the genotypes). In the full database, genotypes are partitioned by chromosome (`genotypes_partitioned/chrom=ChrNN/`) so that region queries only read the files they need.
 
-A prebuilt mini example database directory (`mini_curated_sorghum_variant_resource`) is included in the `extdata/` folder of the package.
-
+A small example database (`pangenome_scale_db`), with the same layout plus a slice of the PCIL data, is included in the `extdata/` folder of the package and is used throughout this vignette.
 
 
 ## Database Querying 
@@ -218,7 +203,7 @@ knitr::kable(annota_region[1:5,],
              escape = FALSE)
 ```
 
-```{r}
+```{r, eval = online_ok}
 library(panGenomeBreedr)
 
 # Extract genotypes within a genomic range from the online database
@@ -240,23 +225,18 @@ test_annota_region <- fetch_table_region(
 ```
 
 
-
-
-
-
-
 ## Connecting to Online Database with a Custom API Endpoint
 
 For collaborative projects or institutions that host their own genomic data, panGenomeBreedr can be configured to connect to a custom API endpoint. Before running any queries, you must direct the package to your private server using the  `set_api_url()` function.
 
 *Note:* To ensure full compatibility, your private database must follow the same schema as the public **Curated Sorghum Pangenome-Scale Variant Resource**.
 
-```{r}
+```{r, eval = FALSE}
 library(panGenomeBreedr)
 
 # 1. Point the package to your custom API endpoint
-set_api_url("http://132.145.61.28:8000")
-#> panGenomeBreedr API endpoint successfully set to: http://132.145.61.28:8000
+set_api_url("https://your-server.example.org")
+#> panGenomeBreedr API endpoint successfully set to: https://your-server.example.org
 
 # 2. Query your private database exactly as you normally would
 test_gt_private <- fetch_table_region(
@@ -270,11 +250,8 @@ test_gt_private <- fetch_table_region(
 ```
 
 
-
-
-
 ## Visualizing Variant Hotspots and Gene Models with panGB
-panGB allows users to mine the sorghum parquet-backed pangenome-scale variant database to identify putative causal mutations for candidate genes annotated in the a GFF3 file for sorghum (V5.1). panGB streamlines this process by providing seamless integration between genomic annotations in the GFF3 file, the remote pangenome-scale variant database, and dynamic visualizations.
+panGB allows users to mine the sorghum parquet-backed pangenome-scale variant database to identify putative causal mutations for candidate genes annotated in a GFF3 file for sorghum (V5.1). panGB streamlines this process by providing seamless integration between genomic annotations in the GFF3 file, the remote pangenome-scale variant database, and dynamic visualizations.
 
 For this example, we will interrogate a specific *Sorghum bicolor* candidate gene (`Sobic.005G213600`).
 
@@ -289,7 +266,7 @@ The final step is to align the queried genetic variation directly against the ph
 
 The `hotspot_overlay_plot()` function constructs a layered visualization. It maps the gene structure (drawn directly from the GFF3) and overlays the variant density and annotations, allowing you to rapidly visually pinpoint regions of high functional variation within the candidate gene.
 
-```{r}
+```{r, eval = online_ok}
 library(panGenomeBreedr)
 
 # 1. Define the path to the reference GFF3 file
@@ -323,7 +300,7 @@ geno_df <- fetch_table_region(
 )
 ```
 
-```{r gene_model_variant_hotspot, fig.cap = "Fig. 1. Genomic distribution and functional annotation of candidate gene, Sobic.005G213600, generated by panGB. The plot visualizes the snpEff annotations for 102 unique variants (75 SNPs, 27 INDELs) mapped across the gene model for Sobic.005G213600. Variant shape denotes type (circles for SNPs, triangles for INDELs), point size reflects Minor Allele Frequency (MAF), and color indicates the maximum predicted functional impact relative to the 5' UTR, coding sequence (CDS), and 3' UTR regions.", eval=TRUE, fig.width=10, fig.height=6}
+```{r gene_model_variant_hotspot, fig.cap = "Fig. 1. Genomic distribution and functional annotation of candidate gene, Sobic.005G213600, generated by panGB. The plot shows the snpEff annotations for all variants mapped across the gene model for Sobic.005G213600. Variant shape denotes type (circles for SNPs, triangles for INDELs), point size reflects Minor Allele Frequency (MAF), and color indicates the maximum predicted functional impact relative to the 5' UTR, coding sequence (CDS), and 3' UTR regions.", eval = online_ok, fig.width=10, fig.height=6}
 
 # 5. Generate and display a variant hotspot aligned to the gene model
 if (nrow(ann_df) > 0 && nrow(geno_df) > 0) {
@@ -337,15 +314,6 @@ if (nrow(ann_df) > 0 && nrow(geno_df) > 0) {
   message("Insufficient data retrieved to generate the hotspot plot.")
 }
 ```
-
-
-
-
-
-
-
-
-
 
 
 ## Summarize SnpEff Annotation and Impact 
@@ -377,28 +345,19 @@ disconnect_local_db(con_demo)
 
 ```{r, echo=FALSE}
 knitr::kable(head(ann_summary$annotation_summary), 
-             caption = 'Annotation summary for variants within the genomic range.', 
+             caption = 'Table 3: Annotation summary for variants within the genomic range.', 
              format = 'html', 
              padding = 0, 
              booktabs = TRUE, 
              escape = FALSE)
 
 knitr::kable(head(ann_summary$impact_summary), 
-             caption = ' Functional impact summary for variants within the genomic range.', 
+             caption = 'Table 4: Functional impact summary for variants within the genomic range.', 
              format = 'html', 
              padding = 0, 
              booktabs = TRUE, 
              escape = FALSE)
 ```
-
-
-
-
-
-
-
-
-
 
 
 The `summarize_annotations()` function returns a `list` with the following elements:  
@@ -437,16 +396,12 @@ disconnect_local_db(con_demo)
 ```{r, echo=FALSE}
 # View HIGH impact variants
 knitr::kable(head(high_variants), 
-             caption = ' HIGH impact variants within a defined genomic range.', 
+             caption = 'Table 5: HIGH impact variants within a defined genomic range.', 
              format = 'html', 
              padding = 0, 
              booktabs = TRUE, 
              escape = FALSE)
 ```
-
-
-
-
 
 
 ## Filter Variants by Allele Frequency
@@ -482,7 +437,7 @@ disconnect_local_db(con_demo)
 
 ```{r, echo = FALSE}
 knitr::kable(geno_high_filtered, 
-             caption = 'Table 3: Filtered variants from the local database.', 
+             caption = 'Table 6: Filtered variants from the local database.', 
              format = 'html', 
              padding = 0, 
              booktabs = TRUE, 
@@ -510,11 +465,6 @@ disconnect_local_db(con_demo)
 ```
 
 
-
-
-
-
-
 ## Evaluating Linkage Disequilibrium for Marker Design
 
 After identifying the causal variants, the next critical step is to evaluate their genomic context. Variants rarely exist in isolation; they are often co-inherited with neighboring variants in segments of the genome known as **haplotype blocks**, which are regions of high Linkage Disequilibrium (LD).
@@ -539,7 +489,7 @@ ld_result <- calculate_LD(
 ```{r, echo = FALSE}
 knitr::kable(
   head(ld_result),
-  caption = "Table 4: Pairwise Linkage Disequilibrium (LD) metrics for causal variants.",
+  caption = "Table 7: Pairwise Linkage Disequilibrium (LD) metrics for causal variants.",
   format = 'html',
   padding = 0,
   booktabs = TRUE,
@@ -548,15 +498,11 @@ knitr::kable(
 ```
 
 
-
-
-
-
 With the LD statistics calculated, we can generate a `Geodesic Linkage Disequilibrium (LD) Landscape plot`. This function projects the pairwise $R^2$ values as physical trajectories, making it highly intuitive to spot tightly linked variant clusters.
 
 *Note:* We set `block_threshold = 0.95` below to group variants exhibiting very strong, but realistic, linkage into our output haploblock table.
 
-```{r ld_plot, fig.width=12, fig.height=6, out.width="100%", fig.align="center", dpi=300}
+```{r ld_plot, fig.cap = "Fig. 2. Geodesic LD landscape around the filtered HIGH impact variants. Arcs join variant pairs with R² ≥ 0.95.", fig.width=12, fig.height=6, out.width="100%", fig.align="center", dpi=300}
 # Visualize the LD and extract haploblock tables
 ld_haplo_plot <- plot_ld_geodesic(
   ld_df = ld_result,
@@ -574,7 +520,7 @@ ld_haplo_plot$plot
 ```{r, echo = FALSE}
 knitr::kable(
   head(ld_haplo_plot$table),
-  caption = "Table 5: Haplotype Blocks Identified via LD Mapping",
+  caption = "Table 8: Haplotype Blocks Identified via LD Mapping",
   format = 'html',
   padding = 0,
   booktabs = TRUE,
@@ -583,23 +529,16 @@ knitr::kable(
 ```
 
 
-
-
-
-
-
-
-
 # PCIL Selection for Marker Validation
 Once a putative causal variant has been identified through the variant discovery pipeline, the next question for a breeder is practical: **which real breeding lines already carry it, and which genetically similar lines can serve as controls that lack it?** Rather than mapping a trait from scratch, `panGB` provides access to a curated library of Pangenome Characterized Introgression Lines (PCILs) that can be mined directly for material relevant to a variant of interest.
 
 ## PCIL Population Structure
 
-The PCIL panel was built by crossing four recurrent parent (RP) backgrounds &mdash; **Macia**, **Mota Maradi**, **CSM-63**, and **IRAT204** &mdash; to a diverse panel of donor parents (DPs) carrying traits of interest, followed by backcrossing and selfing to the BC1F3/BC1F4 generation. At this stage, individual lines are approaching homozygosity across most of the genome, but the introgressed donor segments remain identifiable, similar in principle to a Heterogeneous Inbred Family (HIF).
+The PCIL panel was built by crossing four recurrent parent (RP) backgrounds &mdash; **Macia**, **Mota Maradi**, **CSM-63**, and **IRAT204** &mdash; to a diverse panel of donor parents (DPs) carrying traits of interest, followed by one backcross and selfing to the BC1F4/BC1F5 generation. At this stage, individual lines are approaching homozygosity across most of the genome, but the introgressed donor segments remain identifiable, similar in principle to a Heterogeneous Inbred Family (HIF).
 
-Although it is a collection of targeted crosses rather than a single balanced mapping population, this population structure can be used for trait mapping, including both QTL mapping and GWAS. It is also very well suited for **validation**. Because the pangenomic variants present in each donor and recurrent parent are already known, PCILs act as precision test benches &mdash; you can pull lines segregating for a specific locus, with minimal background noise, to validate a KASP marker or confirm that a candidate variant behaves as expected.
+Although it is a collection of targeted crosses rather than a single balanced mapping population, this structure could also support trait mapping (QTL mapping or GWAS), although `panGB` does not yet provide mapping functions. It is especially well suited for **validation**. Because the pangenomic variants present in each donor and recurrent parent are already known, PCILs act as precision test benches &mdash; you can pull lines segregating for a specific locus, with minimal background noise, to validate a KASP marker or confirm that a candidate variant behaves as expected.
 
-The hierarchy in the PCIL metadata reflects this design: `clan` (the RP background) &rarr; `family` (a specific RP &times; DP cross) &rarr; `sample_id` (an individual BC1F3/F4 line). The `pedigree_cn` column documents the full backcross history as a string (e.g. `(Mota Maradi*2/Tx2911)-B-15`).
+The hierarchy in the PCIL metadata reflects this design: `clan` (the RP background) &rarr; `family` (a specific RP &times; DP cross) &rarr; `sample_id` (an individual BC1F4/F5 line). The `pedigree_cn` column documents the full backcross history as a string (e.g. `(Mota Maradi*2/Tx2911)-B-15`).
 
 ## PCIL Data Structure
 
@@ -677,7 +616,7 @@ disconnect_local_db(con_demo)
 
 ```{r, echo = FALSE}
 knitr::kable(pg_ann_region_mod[, c("variant_id", "annotation", "impact", "gene_name", "hgvs_p")],
-             caption = 'Table 6: HIGH/MODERATE impact annotations for Sobic.003G421300.',
+             caption = 'Table 9: HIGH/MODERATE impact annotations for Sobic.003G421300.',
              format = 'html',
              padding = 0,
              booktabs = TRUE,
@@ -722,7 +661,7 @@ disconnect_local_db(con_demo)
 
 ```{r, echo = FALSE}
 knitr::kable(results$pcil_family_summary,
-             caption = 'Table 7: PCIL donor family summary for the selected variants.',
+             caption = 'Table 10: PCIL donor family summary for the selected variants.',
              format = 'html',
              padding = 0,
              booktabs = TRUE,
@@ -753,7 +692,7 @@ pcil_pos_pcv <- fetch_pcil_positive(
 
 ```{r, echo = FALSE}
 knitr::kable(head(pcil_pos_pcv$best_lines[, c("SampleID", "Region", "Family", "mean_donor_frac", "total_Mb", "total_blocks", "F", "Rank")]),
-             caption = 'Table 8: Top-ranked PCIL positive (carrier) lines per target region.',
+             caption = 'Table 11: Top-ranked PCIL positive (carrier) lines per target region.',
              format = 'html',
              padding = 0,
              booktabs = TRUE,
@@ -761,12 +700,12 @@ knitr::kable(head(pcil_pos_pcv$best_lines[, c("SampleID", "Region", "Family", "m
              row.names = FALSE)
 ```
 
-```{r pcil_positive_plot, fig.cap = "Fig. 2. Introgression blocks (grey bars) for all PCIL lines carrying the target region on SNP_Chr03_79037855. The red line marks the exact variant position.", fig.width = 8, fig.height = 5}
+```{r pcil_positive_plot, fig.cap = "Fig. 3. Introgression blocks (grey bars) for all PCIL lines carrying the target region on SNP_Chr03_79037855. The red line marks the exact variant position.", fig.width = 8, fig.height = 5}
 positive_plots <- plot_pcil_positive(pcil_positive_result = pcil_pos_pcv)
 print(positive_plots[["SNP_Chr03_79037855"]])
 ```
 
-```{r pcil_best_lines_plot, fig.cap = "Fig. 3. Genome-wide introgression pattern for the top-ranked PCIL positive lines. The rank-1 candidate is highlighted in blue; a clean background elsewhere in the genome indicates minimal unwanted donor DNA.", fig.width = 12, fig.height = 6}
+```{r pcil_best_lines_plot, fig.cap = "Fig. 4. Genome-wide introgression pattern for the top-ranked PCIL positive lines. The rank-1 candidate is highlighted in blue; a clean background elsewhere in the genome indicates minimal unwanted donor DNA.", fig.width = 12, fig.height = 6}
 best_line_plots <- plot_pcil_best_lines(pcil_positive_result = pcil_pos_pcv, pcil_data = pcil_data)
 print(best_line_plots[["SNP_Chr03_79037855"]])
 ```
@@ -789,7 +728,7 @@ pcil_neg_pcv <- fetch_pcil_negative(
 
 ```{r, echo = FALSE}
 knitr::kable(head(pcil_neg_pcv$pairs_best[, c("SampleID_Positive", "SampleID_Negative", "Region", "IBS_dis", "total_Mb_neg", "F_neg")]),
-             caption = 'Table 9: Best-matched PCIL negative control for each positive line.',
+             caption = 'Table 12: Best-matched PCIL negative control for each positive line.',
              format = 'html',
              padding = 0,
              booktabs = TRUE,
@@ -797,14 +736,12 @@ knitr::kable(head(pcil_neg_pcv$pairs_best[, c("SampleID_Positive", "SampleID_Neg
              row.names = FALSE)
 ```
 
-```{r pcil_negative_pairs_plot, fig.cap = "Fig. 4. Genome-wide comparison of a PCIL positive line (magenta) against its ranked negative controls (blue = best match, black = others). The two lines are near-identical everywhere except at the target locus on Chr03, confirming a valid near-isogenic pair.", fig.width = 12, fig.height = 6}
+```{r pcil_negative_pairs_plot, fig.cap = "Fig. 5. Genome-wide comparison of a PCIL positive line (magenta) against its ranked negative controls (blue = best match, black = others). The two lines are near-identical everywhere except at the target locus on Chr03, confirming a valid near-isogenic pair.", fig.width = 12, fig.height = 6}
 pair_plots <- plot_pcil_pairs(pcil_neg_results = pcil_neg_pcv, pcil_data = pcil_data)
 print(pair_plots[[1]])
 ```
 
-The resulting positive/negative pairs are near-isogenic at every position in the genome except the target locus &mdash; exactly the material needed to validate a KASP marker for this variant, as demonstrated in the next section.
-
-
+The resulting positive/negative pairs are near-isogenic at every position in the genome except the target locus &mdash; exactly the material needed to validate a KASP marker for this variant. Genotyped alongside the new marker, carriers and non-carriers act as positive controls with known expected genotypes (see [KASP Marker Validation](#kasp-marker-validation)).
 
 
 # KASP Marker Design
@@ -816,12 +753,12 @@ This function automates the extraction of flanking sequences and polymorphic var
 - DNA sequence alignment for visual inspection of marker context
 - An optional publication-ready alignment plot in PDF format
 
-The vcf file must contain the variant ID, Chromosome ID, Position, REF and ALT alleles, as well as the genotype data for samples, as shown in Table 10:
+The vcf file must contain the variant ID, Chromosome ID, Position, REF and ALT alleles, as well as the genotype data for samples, as shown in Table 13:
 
 ```{r, echo = FALSE}
 # View summaries
 knitr::kable(geno_high_filtered[, 1:8], 
-             caption = 'Table 10: Filtered HIGH impact variants for marker development.',
+             caption = 'Table 13: Filtered HIGH impact variants for marker development.',
              format = 'html', 
              padding = 0, 
              booktabs = TRUE, 
@@ -836,7 +773,7 @@ path <- tempdir() # (default directory for saving alignment outputs)
 # Path to import sorghum genome sequence for Chromosome 5
 path1 <- "https://raw.githubusercontent.com/awkena/panGB/main/Chr05.fa.gz"
 
-# KASP marker design for variant ID: INDEL_Chr05_75106156 in Table 10
+# KASP marker design for variant ID: INDEL_Chr05_75106156 in Table 13
 lgs1 <- kasp_marker_design(gt_df = geno_high_filtered,
                            variant_id_col = 'variant_id',
                            chrom_col = 'chrom',
@@ -869,15 +806,6 @@ on.exit(unlink(path)) # Clear the temp directory on exit
 ```
 
 
-
-
-
-
-
-
-
-
-
 The `kasp_marker_design()` function returns a list object including a `data.frame` with marker design metadata:
 
 - `SNP_Name`: Variant ID
@@ -893,23 +821,22 @@ If `save_alignment = TRUE`, a **PDF plot** of sequence alignment will be saved t
 
 <figure style="text-align: center;">
   <img src="figures/alignment.png" width="700" alt="Sequence alignment">
-  <figcaption><em>Fig. 5.</em> Alignment of the 100 bp upstream and downstream sequences to the reference genome used for KASP marker design.</figcaption>
+  <figcaption><em>Fig. 6.</em> Alignment of the 100 bp upstream and downstream sequences to the reference genome used for KASP marker design.</figcaption>
 </figure>
 
 
-The required sequence for submission to Intertek for the designed KASP marker is shown in Table 11.
+The required sequence for submission to Intertek for the designed KASP marker is shown in Table 14.
 
 ```{r, echo = FALSE, eval = FALSE}
 library(knitr)
 knitr::kable(intertek_table,
-             caption = 'Table 11: Intertek-formatted table for KASP markers.',
+             caption = 'Table 14: Intertek-formatted table for KASP markers.',
              format = 'html', 
              padding = 0, 
              booktabs = TRUE, 
              escape = FALSE)
  
 ```
-
 
 
 <div style="overflow-x: auto;">
@@ -919,12 +846,6 @@ knitr::kable(intertek_table,
 | 1 | Sbv5.1_05_75106156_I | | GTAT/- | `AACCACCGCCACTTCACCGCCGGCGCCGGGGACGACGGCTGCTGGCGCAGAGTAGCAAGTAGTAGTACTCATGCTGCTGCCTGCTGGTGTGTTTCGTATC[GTAT/-]GTAGGTGCCTATAAGAGTTTACATGCATGCATCAAAACTAAGGATCCCTCAATGTATGCATGACAGTTCAAAGAAGGCAACAAGGAAGAATTGCTTGCAT` | Stay-green | lgs1 | 05 | 75106156 | GTAT | - | Green Evolution | Restricted | | | |
 
 </div>
-
-
-
-
-
-
 
 
 # KASP Marker Validation
@@ -972,20 +893,12 @@ kasp_dat <- file1$Data
 ```
 
 
-
-
-
-
-
-
-
-
 ## Marker call rates
 Before looking at cluster plots, it is useful to check how many wells were successfully genotyped by each marker. The `kasp_call_rate()` function computes the call rate of each marker overall and on each master plate. No Template Controls (NTC) are excluded from the denominator, and the overall call rate is reported with a 95% Wilson confidence interval. Wells that were not called are grouped by reason: no call (`?`), `Uncallable`, or any other label.
 
 The function returns a list with two summary tables (`marker_summary` and `plate_summary`) and three ggplot objects that can be accessed individually:
 
-```{r call_rate, fig.width = 7, fig.height = 3.5, fig.cap = "Call rate of each KASP marker with its 95% confidence interval. Open circles show the call rate on each master plate."}
+```{r call_rate, fig.width = 7, fig.height = 3.5, fig.cap = "Fig. 7. Call rate of each KASP marker with its 95% confidence interval. Open circles show the call rate on each master plate."}
 library(panGenomeBreedr)
 call_rates <- kasp_call_rate(x = kasp_dat,
                              snp_id = 'SNPID',
@@ -1002,14 +915,14 @@ call_rates$marker_call_rate
 
 ```{r call_rate_tab}
 knitr::kable(call_rates$marker_summary, digits = 3,
-             caption = 'Call rate summary for each KASP marker.')
+             caption = 'Table 15: Call rate summary for each KASP marker.')
 ```
 
-```{r no_call_reason, fig.width = 6, fig.height = 3.5, fig.cap = "Reasons why wells were not called for each marker."}
+```{r no_call_reason, fig.width = 6, fig.height = 3.5, fig.cap = "Fig. 8. Reasons why wells were not called for each marker."}
 call_rates$no_call_reason
 ```
 
-```{r plate_call_rate, fig.width = 5, fig.height = 3.8, fig.cap = "Call rate of each marker on each master plate."}
+```{r plate_call_rate, fig.width = 5, fig.height = 3.8, fig.cap = "Fig. 9. Call rate of each marker on each master plate."}
 call_rates$plate_call_rate
 ```
 
@@ -1021,7 +934,7 @@ The next step after importing data is to assign FAM and HEX fluorescence colors 
 ```{r}
 # Assign KASP fluorescence colors using the kasp_color() function
 library(panGenomeBreedr)
-# Create a subet variable called plates: masterplate x snpid
+# Create a subset variable called plates: masterplate x snpid
   kasp_dat$plates <- paste0(kasp_dat$MasterPlate, '_',
                                  kasp_dat$SNPID)
 dat1 <- kasp_color(x = kasp_dat,
@@ -1034,14 +947,6 @@ dat1 <- kasp_color(x = kasp_dat,
                    assign_cols = c(FAM = "blue", HEX = "gold" , 
                                    het = "forestgreen"))
 ```
-
-
-
-
-
-
-
-
 
 
 The `kasp_color()` function requires the KASP genotype call file as a data frame and can do bulk processing if there are multiple master plates. The default values for the arguments in the `kasp_color()` function are based on KASP annotations. 
@@ -1059,7 +964,7 @@ To test the hypothesis that the designed KASP marker can accurately discriminate
 
 The `kasp_qc_ggplot()` and `kasp_qc_ggplot2()`functions in `panGB` can be used to make the cluster plots for each plate and KASP marker as shown below:   
 
-```{r plate_05_qc_1, fig.cap = "Fig. 6. Cluster plot for Plate 5 using FAM and HEX colors for grouping observed genotypes."}
+```{r plate_05_qc_1, fig.cap = "Fig. 10. Cluster plot for Plate 5 using FAM and HEX colors for grouping observed genotypes."}
 # KASP QC plot for Plate 05
 library(panGenomeBreedr)
 kasp_qc_ggplot2(x = dat1[5],
@@ -1072,7 +977,7 @@ kasp_qc_ggplot2(x = dat1[5],
                     legend.pos.y = 0.75)
 ```
 
-```{r plate_05_qc_2, fig.cap = "Fig. 7. Cluster plot for Plate 5 with an overlay of predictions for positive controls.", eval=TRUE}
+```{r plate_05_qc_2, fig.cap = "Fig. 11. Cluster plot for Plate 5 with an overlay of predictions for positive controls.", eval=TRUE}
 # KASP QC plot for Plate 05
 library(panGenomeBreedr)
  kasp_qc_ggplot2(x = dat1[5],
@@ -1089,16 +994,7 @@ library(panGenomeBreedr)
 ```
 
 
-
-
-
-
-
-
-
-Color-blind-friendly color combinations are used to visualize verified genotype predictions (Figure 6).
-
-In Figure 7, the three genotype classes are grouped based on plot PCH symbols using the FAM and HEX scores for observed genotype calls.
+In Figure 10, the three genotype classes are grouped by FAM and HEX colors. In Figure 11, they are grouped by PCH symbols, and color-blind-friendly colors show the verified predictions for positive controls.
 
 To simplify the verified prediction overlay for the expected genotypes for positive controls, all possible outcomes are divided into three categories (TRUE, FALSE, and UNVERIFIED) and color-coded to make it easier to visualize verified predictions.
 
@@ -1106,14 +1002,14 @@ BLUE (color code for the TRUE category) means genotype prediction matches the ob
 
 RED (color code for the FALSE category) means genotype prediction does not match the observed genotype call for the sample. 
 
-BEIGE (color code for the UNVERIFIED category) means three things: an expected genotype call could not be made before KASP genotyping, or an observed genotype call could not be made to verify the prediction. 
+BEIGE (color code for the UNVERIFIED category) means either that an expected genotype call could not be made before KASP genotyping, or that an observed genotype call could not be made to verify the prediction. 
 
 Users can set the `pdf = TRUE` argument to save plots as a PDF file in a directory outside R. The `kasp_qc_ggplot()` and `kasp_qc_ggplot2()`functions can generate cluster plots for multiple plates simultaneously.  
 
 To visualize predictions for positive controls to validate KASP markers, the column name containing expected genotype calls must be provided and passed to the function using the `Group_id = 'Group'` argument as shown in the code snippets above. If this information is not available, set the argument `Group_id = NULL`. 
 
 ## Summary of Prediction Verification in Plates
-The `pred_summary()` function produces a summary of predicted genotypes for positive controls in each reaction plate after verification (Table 12), as shown in the code snippet below:
+The `pred_summary()` function produces a summary of predicted genotypes for positive controls in each reaction plate after verification (Table 16), as shown in the code snippet below:
 
 ```{r, eval=TRUE}
 # Get prediction summary for all plates
@@ -1128,22 +1024,14 @@ my_sum <- pred_summary(x = dat1,
 
 ```{r, echo = FALSE}
 library(knitr)
-knitr::kable(my_sum$summ, caption = 'Table 12: Summary of verified prediction status for samples in plates', format = 'html', booktabs = TRUE)
+knitr::kable(my_sum$summ, caption = 'Table 16: Summary of verified prediction status for samples in plates', format = 'html', booktabs = TRUE)
  
 ```
 
 
-
-
-
-
-
-
-
-
 The output of the `pred_summary()` function can be visualized as bar plots using the `pred_summary_plot()` function as shown in the code snippet below:
 
-```{r barplot, fig.cap = "Fig. 8. Match/Mismatch rate of predictions for snp: snpSB00804.", eval=TRUE}
+```{r barplot, fig.cap = "Fig. 12. Match/Mismatch rate of predictions for snp: snpSB00804.", eval=TRUE}
 # Get prediction summary for snp:snpSB00804
 library(panGenomeBreedr)
 my_sum <- my_sum$summ
@@ -1161,29 +1049,12 @@ my_sum <- my_sum[my_sum$snp_id == 'snpSB00804',]
 ```
 
 
-
-
-
-
-
-
-
-
 ## Plot Plate Design
-Users can visualize the observed genotype calls in a plate design format using the `plot_plate()` function as depicted in Figure 9, using the code snippet below:
+Users can visualize the observed genotype calls in a plate design format using the `plot_plate()` function as depicted in Figure 13, using the code snippet below:
 
-```{r plate_05_design, fig.cap = "Fig. 9. Observed genotype calls for samples in Plate 5 in a plate design format.", eval=TRUE}
+```{r plate_05_design, fig.cap = "Fig. 13. Observed genotype calls for samples in Plate 5 in a plate design format.", eval=TRUE}
 plot_plate(dat1[5], pdf = FALSE)
 ```
-
-
-
-
-
-
-
-
-
 
 
 # Decision Support for Trait Introgression and MABC
@@ -1200,7 +1071,7 @@ To produce these plots, users must have either polymorphic low or mid-density ma
 Agriplex data is structurally different from KASP or DArTag data in terms of genotype call coding and formatting. Agriplex uses `' / '` as a separator for genotype calls for heterozygotes, and uses single nucleotides to represent homozygous SNP calls.
 
 ## Creating Heatmaps with panGB
-To exemplify the steps for creating heatmap, we will use a mid-density marker data for three groups of near-isogenic lines (NILs) and their parents (Table 13). The NILs and their parents were genotyped using the Agriplex platform. Each NIL group was genotyped using 2421 markers.
+To exemplify the steps for creating heatmap, we will use a mid-density marker data for three groups of near-isogenic lines (NILs) and their parents (Table 17). The NILs and their parents were genotyped using the Agriplex platform. Each NIL group was genotyped using 2421 markers.
 
 The imported data frame has the markers as columns and genotyped samples as rows. It comes with some meta data about the samples. Marker names are informative: chromosome number and position coordinates are embedded in the marker names (`Eg. S1_778962: chr = 1, pos = 779862`).  
 
@@ -1215,26 +1086,18 @@ path1 <-  system.file("extdata", "agriplex_dat.csv",
 geno <- read.csv(file = path1, header = TRUE, colClasses = c("character")) # genotype calls
 
 library(knitr)
-knitr::kable(geno[1:6, 1:10], caption = 'Table 13: Agriplex data format', format = 'html', booktabs = TRUE)
+knitr::kable(geno[1:6, 1:10], caption = 'Table 17: Agriplex data format', format = 'html', booktabs = TRUE)
 ```
-
-
-
-
-
-
-
-
 
 
 To create a heatmap that compares the genetic background of parents and NILs across all markers, we need to first process the raw Agriplex data into a numeric format. The panGB package has customizable data wrangling functions for KASP, Agriplex, and DArTag data.  
 
 The `rm_mono()` function can be used to filter out all monomorphic loci from the data.  
 
-Since our imported Agriplex data has informative SNP IDs, we can use the `parse_marker_ns()` function to generate a map file (Table 14) for the markers.
+Since our imported Agriplex data has informative SNP IDs, we can use the `parse_marker_ns()` function to generate a map file (Table 18) for the markers.
 The generated map file is then passed to the `proc_kasp()` function to order the SNP markers according to their chromosome numbers and positions.
 
-The `kasp_numeric()` function converts the output of the `proc_kasp()` function into a numeric format (Table 15).  The re-coding to numeric format is done as follows:
+The `kasp_numeric()` function converts the output of the `proc_kasp()` function into a numeric format (Table 19).  The re-coding to numeric format is done as follows:
 
 * Homozygous for Parent 1 allele = 1. 
 * Homozygous for Parent 2 allele = 0. 
@@ -1265,7 +1128,7 @@ map_file <- order_markers(x = map_file)
 
 ```{r, echo=FALSE}
 library(knitr)
-knitr::kable(map_file[1:8,], caption = 'Table 14: Map file for the imported Agriplex data.', format = 'html', booktabs = TRUE)
+knitr::kable(map_file[1:8,], caption = 'Table 18: Map file for the imported Agriplex data.', format = 'html', booktabs = TRUE)
 ```
 
 ```{r}
@@ -1288,23 +1151,14 @@ num_geno <- kasp_numeric(x = stg5,
 
 ```{r, echo=FALSE}
 library(knitr)
-knitr::kable(num_geno[, 1:8], caption = 'Table 15: Agriplex data converted to a numeric format.', format = 'html', booktabs = TRUE)
+knitr::kable(num_geno[, 1:8], caption = 'Table 19: Agriplex data converted to a numeric format.', format = 'html', booktabs = TRUE)
 ```
 
 
+All is now set to generate the heatmap (Figure 14) using the `cross_qc_heatmap()` function, as shown in the code snippet below:
 
+```{r heatmap1, fig.cap = "Fig. 14. A heatmap that compares the genetic background of parents and stg5 NIL progenies across all markers.", fig.width=12.5, fig.height=8.5, eval=TRUE}
 
-
-
-
-
-
-
-All is now set to generate the heatmap (Figure 10) using the `cross_qc_ggplot()` function, as shown in the code snippet below:
-
-```{r heatmap1, fig.cap = "Fig. 10. A heatmap that compares the genetic background of parents and stg5 NIL progenies across all markers.", fig.width=12.5, fig.height=8.5, eval=TRUE}
-
-# Get prediction summary for snp:snpSB00804
 library(panGenomeBreedr)
 # Create a heatmap that compares the parents to progenies
 cross_qc_heatmap(x = num_geno,
@@ -1321,31 +1175,21 @@ cross_qc_heatmap(x = num_geno,
 ```
 
 
-
-
-
-
-
-
-
-
-
-
-The `cross_qc_ggplot()` function is a wrapper for functions in the `ggplot2` package.
+The `cross_qc_heatmap()` function builds the heatmap with `ggplot2`.
 
 Users must specify the IDs for the two parents using the `parents` argument. In the code snippet above, the recurrent parent is `BTx623` and the donor parent for the *stg5* locus is `BTx642`. 
 
-The `group_sz` argument must be specified to plot the heatmap in batches of progenies to avoid cluttering the plot with many observations.  
+The `group_sz` argument can be set to plot the heatmap in batches of progenies to avoid cluttering the plot with many observations.  
 
 Users can set the `pdf = TRUE` argument to save plots as a PDF file in a directory outside R.
 
 ## Trait Introgression Hypothesis Testing
-To test the hypothesis that the *stg5* NIL development was effective, we can use the `cross_qc_annotate()`  function to generate a heatmap (Figure 11) with an annotation of the position of the *stg5* locus on Chr 1, as shown below:
+To test the hypothesis that the *stg5* NIL development was effective, we can use the `trait_pos` argument of `cross_qc_heatmap()` to generate a heatmap (Figure 15) with an annotation of the position of the *stg5* locus on Chr 1, as shown below:
 
-```{r heatmap2, fig.cap = "Fig. 11. Heatmap annotation of the stg5 locus on Chr 1.", fig.width=12.5, fig.height=6.5, eval=TRUE}
+```{r heatmap2, fig.cap = "Fig. 15. Heatmap annotation of the stg5 locus on Chr 1.", fig.width=12.5, fig.height=6.5, eval=TRUE}
 
 ###########################################################################
-# Subset data for the first 30 markers on Chr 1
+# Subset data for the first 20 markers on Chr 1
 stg5_ch1 <- num_geno[, map_file$chr == 1][,1:20] 
 
 # Get the map file for subset data
@@ -1368,15 +1212,6 @@ cross_qc_heatmap(x = stg5_ch1,
 ```
 
 
-
-
-
-
-
-
-
-
-
 In the code snippet above, the numeric matrix of genotype calls and its associated map file are required. 
 
 The recurrent and donor parents must be specified using the `parents` argument.
@@ -1384,7 +1219,7 @@ The recurrent and donor parents must be specified using the `parents` argument.
 The `snp_ids, chr, and chr_pos` arguments can be used to specify the column names for marker IDs, chromosome number and positions in the attached map file.  
 The `trait_pos` argument was used to specify the position of the target locus (*stg5*) on chromosome one. Users can specify the positions of multiple target loci as components of a list object for annotation.  
 
-In Figure 11, the color intensity correlates positively with the marker density or coverage. Thus, areas with no color (white vertical gaps) depicts gaps in the marker coverage in the data.
+In Figure 15, the color intensity correlates positively with the marker density or coverage. Thus, areas with no color (white vertical gaps) depict gaps in the marker coverage in the data.
 
 
 ## Decision Support for MABC
@@ -1392,13 +1227,13 @@ Users can use the `calc_rpp_bc()` function in `panGB` to calculate the proportio
 
 It also returns the rpp value for each chromosome.
 
-In the computation, partially regions are ignored, hence, heterozygous scores are not used.  
+In the computation, partially recovered regions are ignored, so heterozygous scores are not used.  
 
-The output for he `calc_rpp_bc()` function can be passed to the `rpp_barplot()` function to visualize the computed RPP values for progenies as a bar plot. Users can specify an RPP threshold to easily identify lines that have RPP values above or equal to the defined RPP threshold on the bar plot.  
+The output of the `calc_rpp_bc()` function can be passed to the `rpp_barplot()` function to visualize the computed RPP values for progenies as a bar plot. Users can specify an RPP threshold to easily identify lines that have RPP values above or equal to the defined RPP threshold on the bar plot.  
 
 We can compute and visualize the observed RPP values for the *stg5* NILs across all polymorphic loci as shown in the code snippet below:  
 
-```{r barplot_rpp1, fig.cap = "Fig. 12. Computed RPP values for the stg5 NILs.", fig.width=10.5, fig.height=6.5, eval=TRUE}
+```{r barplot_rpp1, fig.cap = "Fig. 16. Computed RPP values for the stg5 NILs.", fig.width=10.5, fig.height=6.5, eval=TRUE}
 
 # Calculate weighted RPP
 rpp <- calc_rpp_bc(x = num_geno,
@@ -1424,20 +1259,10 @@ rpp_barplot(rpp_df = rpp,
 
 ```{r, echo=FALSE}
 library(knitr)
-knitr::kable(rpp, caption = 'Table 16: RPP computation across and for each chromosome.',
+knitr::kable(rpp, caption = 'Table 20: RPP computation across and for each chromosome.',
              format = 'html', 
              booktabs = TRUE)
 ```
-
-
-
-
-
-
-
-
-
-
 
 
 The `calc_rpp_bc()` function in `panGB` provides two algorithms for computing the observed RPP values: weighted and unweighted RPP values. We recommend the use of the weighted algorithm to account for differences in the marker coverage across the genome. 
@@ -1465,7 +1290,7 @@ For a set of markers with positions $p_1, p_2, \ldots, p_n$, where $d_i = p_{i+1
 where:  
 
 - $d_i$ is the distance between marker $i$ and marker $i+1$,
-- $sum_{i=1}^{n-1} d_i$ is the total distance across all segments, used for normalization.  
+- $\sum_{i=1}^{n-1} d_i$ is the total distance across all segments, used for normalization.  
 
 
 Let $RPP$ represent the Recurrent Parent Proportion based on relative distance weighting. If $w_i$ is the weight for each marker $i$, and $m_i$ represents whether marker $i$ matches the recurrent parent $m_i = 1$ if it matches, $m_i = 0$ otherwise), then the weighted RPP is calculated as:  
@@ -1490,7 +1315,7 @@ This formula provides the sum of the weighted contributions from each marker, re
 The `foreground_select()` and `find_lines()` functions are designed to help breeders identify lines that carry **favorable alleles at target loci** using trait-predictive markers. This process supports **foreground selection** in marker-assisted selection pipelines.
 
 ### Generate a Binary Matrix: `foreground_select()` function
-The `foreground_select()` function score Lines for presence of favorable alleles by converting raw marker genotype data into a binary matrix (1 = favorable allele present, 0 = absent) based on a set of trait-predictive markers. The `foreground_select()` function is shown in the code snippet below:
+The `foreground_select()` function scores lines for the presence of favorable alleles by converting raw marker genotype data into a binary matrix (1 = favorable allele present, 0 = absent) based on a set of trait-predictive markers. The `foreground_select()` function is shown in the code snippet below:
 
 ```{r, echo=TRUE}
 library(panGenomeBreedr)
@@ -1520,18 +1345,10 @@ foreground_matrix <- foreground_select(geno_data = geno,
 ```{r, echo=FALSE}
 library(knitr)
 knitr::kable(foreground_matrix, 
-             caption = 'Table 17: Binary matrix of presence or absence of favorable alleles.',
+             caption = 'Table 21: Binary matrix of presence or absence of favorable alleles.',
              format = 'html', 
              booktabs = TRUE)
 ```
-
-
-
-
-
-
-
-
 
 
 The `foreground_select()` function has the following input parameters:
@@ -1565,7 +1382,7 @@ Generate an UpSet plot using the `UpSetR` package to explore the co-occurrence o
 
 - **Left bar plot:** shows how many lines have the favorable allele for each individual target locus.
 
-```{r upset_plot1, fig.cap = "Fig. 13. Visualizing the co-occurrence of favorable alleles across lines.", fig.width=10.5, fig.height=6.5, eval=TRUE}
+```{r upset_plot1, fig.cap = "Fig. 17. Visualizing the co-occurrence of favorable alleles across lines.", fig.width=10.5, fig.height=6.5, eval=TRUE}
 # Make an Upset plot and overlay with trait loci names
 metadata <- data.frame(sets = marker_info$qtl_markers,
                       locus = marker_info$locus_name)
@@ -1585,14 +1402,6 @@ UpSetR::upset(foreground_matrix,
 ```
 
 
-
-
-
-
-
-
-
-
 ###  Query Lines by Intersection Category: `find_lines()` function
 The `find_lines()` function identifies lines based on target loci profile by filtering the binary output of `foreground_select()` to return line names that match a desired allele presence/absence profile across loci. Using the binary matrix, users can extract line IDs corresponding to any intersection (i.e., specific combinations of favorable alleles revealed by the UpSet plot).
 
@@ -1605,14 +1414,6 @@ selected_lines <- find_lines(mat = foreground_matrix,
 
 print(selected_lines)
 ```
-
-
-
-
-
-
-
-
 
 
 The `find_lines()` function has the following input parameters:  
@@ -1657,7 +1458,6 @@ If the package does not run as expected, check the following:
 -   [Terry Felderhoff](https://www.agronomy.k-state.edu/about/people/faculty/felderhoff-terry/)
 
 -   [Geoffrey Preston Morris](https://www.morrislab.org/people/geoff-morris)
-
 
 
 # License

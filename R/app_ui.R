@@ -83,129 +83,129 @@ app_ui <- function(request) {
         title = tagList(icon("home"), "Home"),
         value = "home",
 
-        # Welcome Section
-        tags$section(
-          class = "text-center p-5 bg-light border-bottom",
-          tags$h2(
-            "Welcome to panGenomeBreedr!",
-            class = "display-5 fw-bold mb-4"
-          ),
-          tags$p(
-            class = "lead text-muted mx-auto",
-            style = "max-width: 800px;",
-            "panGB is your unified platform for modern, crop-agnostic pangenome-enabled breeding.
-            Engineered to simplify variant analysis, marker design, and validation."
-          ),
-          actionButton(
-            "btn_try_demo",
-            "Try the demo",
-            icon = icon("flask"),
-            class = "btn-success rounded-pill px-4 mt-2"
-          ),
-          tags$p(
-            class = "small text-muted mt-2 mb-0",
-            "Loads the example KASP genotyping file from the vignette into Marker Validation.",
-            "Every tab also has a Load example data link."
-          )
-        ),
+        # Home page styles (step colours match the workflow figure)
+        tags$style(HTML("
+          .home-hero { background: #f4f6f8; border-bottom: 1px solid #e3e7eb; }
+          .home-eyebrow { color: #27AE60; font-weight: 700; letter-spacing: .06em;
+                          text-transform: uppercase; font-size: .8rem; }
+          .home-title { color: #1e3a5f; font-weight: 700; line-height: 1.15; }
+          .home-workflow { background: #fff; border-radius: 12px; padding: 10px;
+                           box-shadow: 0 2px 14px rgba(0,0,0,.08); }
+          .step-card { border: 1px solid #e3e7eb !important; border-top: 5px solid var(--step) !important;
+                       border-radius: 10px; }
+          .step-num { width: 34px; height: 34px; border-radius: 50%; background: var(--step);
+                      color: #fff; font-weight: 700; display: flex; align-items: center;
+                      justify-content: center; margin-bottom: .6rem; }
+          .step-card h5 { color: var(--step-text); font-weight: 700; }
+          .step-where { font-size: .8rem; color: #7b8794; }
+          .step-where b { color: #2c3e50; }
+          .step-open { color: var(--step-text) !important; font-weight: 700; padding: 0;
+                       text-decoration: none; }
+          .home-info { background: #f4f6f8; border-radius: 10px; padding: 1rem 1.1rem;
+                       color: #5f6b76; font-size: .9rem; height: 100%; }
+          .home-info b { display: block; color: #2c3e50; font-size: .95rem; margin-bottom: .2rem; }
+        ")),
 
-        # Conceptual Workflow Section (Embedded Image)
+        # Hero: what panGB does, the two entry points, and the workflow figure
         tags$section(
-          class = "text-center py-5 bg-white",
-          tags$h3("Conceptual Workflow of panGB", class = "fw-bold mb-4"),
-          tags$img(
-            src = "www/workflow_ui.png", # Path relative to inst/app/www
-            alt = "panGB Workflow Diagram",
-            class = "img-fluid shadow-sm rounded-3",
-            style = "max-width: 850px; border: 1px solid #eee;"
-          )
-        ),
-
-        # 3. Feature Cards (Using bslib::layout_column_wrap)
-        tags$section(
-          class = "container py-5",
-          bslib::layout_column_wrap(
-            width = 1 / 4, # 4 columns
-            gap = "20px",
-
-            # Variant Discovery Card
-            bslib::card(
-              class = "feature-card text-center shadow-sm border-0 p-3",
-              tags$div(
-                class = "h1 text-primary mb-3",
-                icon("magnifying-glass")
+          class = "home-hero px-4 px-lg-5 py-5",
+          tags$div(
+            class = "row g-5 align-items-center",
+            tags$div(
+              class = "col-lg-5",
+              tags$div(class = "home-eyebrow", "Pangenome-enabled breeding \u00b7 crop-agnostic"),
+              tags$h1(class = "home-title display-6 my-3", "From pangenome variants to breeding decisions"),
+              tags$p(
+                class = "lead text-muted mb-4",
+                "Find putative causal variants, pick introgression lines to test them,
+                design and validate KASP markers, and use them in your breeding program.
+                No R code needed."
               ),
-              tags$h5("Variant Discovery", class = "fw-bold"),
-              bslib::card_footer(
-                actionButton(
-                  "btn_variant_discovery",
-                  "Learn more",
-                  class = "btn-success rounded-pill px-4 btn-sm"
-                ),
-                class = "bg-transparent border-0"
+              actionButton(
+                "btn_try_demo",
+                "Try the demo",
+                icon = icon("play"),
+                class = "btn-success rounded-pill px-4 me-2"
+              ),
+              actionButton(
+                "btn_read_guide",
+                "Read the guide",
+                icon = icon("book-open"),
+                class = "btn-outline-primary rounded-pill px-4"
+              ),
+              tags$p(
+                class = "small text-muted mt-3 mb-0",
+                "The demo loads example KASP data into Marker Validation.",
+                "Every tab also has a Load example data link."
               )
             ),
-
-            # KASP Marker Design Card
-            bslib::card(
-              class = "feature-card text-center shadow-sm border-0 p-3",
-              tags$div(class = "h1 text-primary mb-3", icon("dna")),
-              tags$h5("KASP Marker Design", class = "fw-bold"),
-              bslib::card_footer(
-                actionButton(
-                  "btn_kasp_marker",
-                  "Learn more",
-                  class = "btn-success rounded-pill px-4 btn-sm"
-                ),
-                class = "bg-transparent border-0"
-              )
-            ),
-
-            # Marker Validation Card
-            bslib::card(
-              class = "feature-card text-center shadow-sm border-0 p-3",
-              tags$div(class = "h1 text-primary mb-3", icon("check-circle")),
-              tags$h5("KASP Marker Validation", class = "fw-bold"),
-              bslib::card_footer(
-                actionButton(
-                  "btn_marker_validation",
-                  "Learn more",
-                  class = "btn-success rounded-pill px-4 btn-sm"
-                ),
-                class = "bg-transparent border-0"
-              )
-            ),
-
-            # Introgression Support card
-            bslib::card(
-              class = "feature-card text-center shadow-sm border-0 p-3",
-              tags$div(class = "h1 text-primary mb-3", icon("seedling")),
-              tags$h5("Introgression Support", class = "fw-bold"),
-              bslib::card_footer(
-                actionButton(
-                  "btn_introgression",
-                  "Learn more",
-                  class = "btn-success rounded-pill px-4 btn-sm"
-                ),
-                class = "bg-transparent border-0"
+            tags$div(
+              class = "col-lg-7",
+              tags$img(
+                src = "www/workflow_ui.png", # Path relative to inst/app/www
+                alt = "panGB workflow: discover variants, select PCILs, design KASP markers, validate markers and support breeding decisions",
+                class = "img-fluid home-workflow"
               )
             )
           )
         ),
 
+        # Five step cards, one per workflow step; each opens its tab
+        tags$section(
+          class = "px-4 px-lg-5 pt-5 pb-2",
+          tags$h3(class = "home-title mb-1", "Five steps, one workflow"),
+          tags$p(class = "text-muted mb-4", "Start at any step. Each card opens the tab that does it."),
+          bslib::layout_column_wrap(
+            width = "210px",
+            gap = "18px",
+            home_step_card(1, "Discover variants", "#E8711C", "#C95F12",
+                           "Query the variant database for a gene or region, filter by impact and allele frequency, and check LD.",
+                           "Variant Discovery", "btn_variant_discovery"),
+            home_step_card(2, "Select PCILs", "#C9A227", "#9A7910",
+                           "Find introgression lines that carry your variant, and the closest lines without it, as test pairs.",
+                           "Variant Discovery (PCIL Selection)", "btn_pcil"),
+            home_step_card(3, "Design KASP markers", "#2F6AA3", "#24517D",
+                           "Turn chosen variants into Intertek-ready assays with flanking sequence and alignment.",
+                           "KASP Marker Design", "btn_kasp_marker"),
+            home_step_card(4, "Validate markers", "#5B4B9A", "#463A78",
+                           "Check call rates, cluster plots and whether controls of known genotype are called as expected.",
+                           "KASP Marker Validation", "btn_marker_validation"),
+            home_step_card(5, "Support decisions", "#27AE60", "#1E8449",
+                           "Select lines in the foreground, test trait introgression and track background recovery (RPP).",
+                           "Breeding Decision Support", "btn_introgression")
+          )
+        ),
+
+        # Good to know
+        tags$section(
+          class = "px-4 px-lg-5 pt-4 pb-5",
+          bslib::layout_column_wrap(
+            width = "260px",
+            gap = "18px",
+            tags$div(class = "home-info", tags$b("Online or offline"),
+                     "Use the hosted sorghum database, or a local copy in the same Parquet format for any crop."),
+            tags$div(class = "home-info", tags$b("Bring your own files"),
+                     "KASP plate results, Agriplex or DArTag genotypes, VCF and FASTA."),
+            tags$div(class = "home-info", tags$b("Reproduce any result"),
+                     "Each workflow tab can export the R script that recreates its results.")
+          )
+        ),
+
         # Footer Section
         tags$footer(
-          class = "py-4 border-top bg-light text-center mt-auto",
-          tags$p(
-            class = "text-muted mb-2",
-            style = "font-size: 0.95rem;",
-            HTML("&copy; 2025 <strong>panGenomeBreedr</strong>")
+          class = "py-4 px-4 px-lg-5 border-top bg-light mt-auto d-flex flex-wrap justify-content-between gap-2",
+          tags$span(
+            class = "text-muted",
+            style = "font-size: 0.85rem;",
+            HTML("&copy; 2026 <strong>panGenomeBreedr</strong> &middot; "),
+            "Israel Tawiah Tetteh \u00b7 Alexander Wireko Kena \u00b7 Clara Cruet Burgos \u00b7 Gaia Cortinovis \u00b7 Geoffrey Preston Morris"
           ),
-          tags$p(
-            class = "text-muted mx-auto mb-0",
-            style = "max-width: 800px; font-size: 0.85rem; line-height: 1.6;",
-            tags$span(class = "fw-semibold text-secondary", "Developed by: "),
-            "Israel Tawiah Tetteh || Alexander Wireko Kena || Clara Cruet Burgos || Gaia Cortinovis || Geoffrey Preston Morris."
+          tags$span(
+            style = "font-size: 0.85rem;",
+            tags$a(href = "https://github.com/awkena/panGenomeBreedr", target = "_blank",
+                   class = "fw-bold text-decoration-none me-3", "GitHub"),
+            tags$a(href = "https://awkena.github.io/panGenomeBreedr/", target = "_blank",
+                   class = "fw-bold text-decoration-none", "Documentation")
           )
         )
       ),

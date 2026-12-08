@@ -522,3 +522,24 @@ msg_no_data <- "Upload a KASP file, or load the example data, to see results her
 
 #' @noRd
 msg_no_color <- "Results appear here once the genotype calls are colour-coded (see Color Code Calls)."
+
+#' One workflow step card for the home page
+#'
+#' @param n Step number.
+#' @param title Step name, as on the workflow figure.
+#' @param colour,text_colour Step colour and its darker text shade.
+#' @param desc One-line description of the step.
+#' @param where Name of the tab the card opens.
+#' @param btn_id Input ID of the card's "Open tab" link.
+#' @noRd
+home_step_card <- function(n, title, colour, text_colour, desc, where, btn_id) {
+  bslib::card(
+    class = "step-card shadow-sm p-3",
+    style = sprintf("--step: %s; --step-text: %s;", colour, text_colour),
+    tags$div(class = "step-num", n),
+    tags$h5(title),
+    tags$p(class = "text-muted small flex-grow-1 mb-2", desc),
+    tags$div(class = "step-where mb-2", "Opens ", tags$b(where)),
+    actionLink(btn_id, tagList("Open tab ", icon("arrow-right")), class = "step-open")
+  )
+}
