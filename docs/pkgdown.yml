@@ -1,4 +1,4 @@
-pandoc: '3.10'
+pandoc: '3.14'
 pkgdown: 2.2.1
 pkgdown_sha: ~
 articles:

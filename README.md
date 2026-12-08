@@ -19,26 +19,38 @@ cultivar development.
 
 <figure style="text-align: center;">
 
-<img src="man/figures/workflow.png" width="800" alt="panGenomeBreedr marker design workflow">
+<img src="man/figures/workflow.png" width="800" alt="panGenomeBreedr workflow: discover variants, select PCILs, design KASP markers, validate markers and support breeding decisions">
 <figcaption>
 
 <em>Fig. 1.</em> Conceptual workflow of the panGenomeBreedr (panGB)
-package for pangenome-enabled marker development. Using snpEff-annotated
-VCF files organized within a parquet-backed relational database, panGB
-enables querying for variants within candidate genes or user-defined
-genomic regions. It retrieves mutation annotations and predicted impacts
-from snpEff to identify putative causal variants (PCVs), which serve as
-the basis for designing functional trait-predictive markers. The package
-supports hypothesis-driven validation of these markers and also
-facilitates the design of additional marker types, including
-precision-introgression and background markers.
+package for pangenome-enabled marker development and breeding decisions.
 </figcaption>
 
 </figure>
 
-In its current development version, panGB provides customizable R
-functions for **variant discovery from snpEff-annotated VCF files, KASP
-marker design, and marker validation** (Steps 1–3 in Fig. 1).
+panGB provides customizable R functions for all five steps of the
+workflow (Fig. 1):
+
+1.  **Discover variants.** Query a Parquet database of snpEff-annotated
+    variants for a candidate gene or region, and filter by predicted
+    impact and allele frequency, to find putative causal variants
+    (PCVs).
+2.  **Select PCILs.** Pick pangenome-characterised introgression lines
+    (PCILs) carrying a donor introgression over the target variant, plus
+    the most similar lines without it, as test pairs.
+3.  **Design KASP markers** for the prioritised variants against the
+    reference genome.
+4.  **Validate markers** on KASP plate data: check call rates and
+    genotype clusters, and test whether controls of known genotype, such
+    as PCIL pairs, are called as expected.
+5.  **Support breeding decisions** on progeny genotypes: foreground
+    selection, trait introgression testing and background recovery
+    (RPP).
+
+Marker design, validation and decision support work for any crop.
+Variant discovery and PCIL selection currently use a curated sorghum
+database, but the functions are generic, so a database for any crop in
+the same Parquet schema can be used.
 
 To expand accessibility, `panGB` includes a user-friendly Shiny
 application, allowing non-R users to leverage its core features without
@@ -147,26 +159,7 @@ panGenomeBreedr::run_app()
 
 This will open the panGB application in your default web browser.
 
-# Current Functionality of `panGB`
-
-`panGB` currently provides functionality for the following key tasks:
-
-1.  **Variant discovery**\
-    Identify variants within candidate genes or any user-defined genomic
-    interval using *snpEff*-annotated VCF files.
-
-2.  **KASP marker design**\
-    Generate allele-specific markers targeting either causal variants or
-    any variant of interest.
-
-3.  **Marker validation and QC visualization**\
-    Produce quality control plots and perform hypothesis-driven
-    evaluations to assess marker reliability.
-
-4.  **Decision-support for trait introgression**\
-    Guide marker-assisted backcrossing by profiling foreground,
-    background, and precision-introgression markers to support selection
-    decisions.
+# Tutorial
 
 👉 For a full tutorial and worked example, check out the
 [panGenomeBreedr Workflow

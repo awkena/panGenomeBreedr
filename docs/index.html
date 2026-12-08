@@ -16,8 +16,8 @@
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="panGenomeBreedr">
-<meta name="description" content="Bridges pangenome-scale variant discovery and breeding in a unified, crop-agnostic platform. Replaces flat-file variant bottlenecks with high-performance DuckDB and Parquet database querying and integrates pangenome-characterized introgression lines (PCILs) to accelerate trait discovery. Enables functional KASP marker design, validation, and breeding decision support through both programmatic R tools and an interactive Shiny application.">
-<meta property="og:description" content="Bridges pangenome-scale variant discovery and breeding in a unified, crop-agnostic platform. Replaces flat-file variant bottlenecks with high-performance DuckDB and Parquet database querying and integrates pangenome-characterized introgression lines (PCILs) to accelerate trait discovery. Enables functional KASP marker design, validation, and breeding decision support through both programmatic R tools and an interactive Shiny application.">
+<meta name="description" content="Bridges pangenome-scale variant discovery and crop breeding in a unified, crop-agnostic platform. Queries Parquet databases of snpEff-annotated variants, locally through DuckDB or through a web API, to find putative causal variants in candidate genes or genomic regions. Integrates pangenome-characterized introgression lines (PCILs) as carrier and control pairs to test candidate variants and accelerate trait discovery. Designs functional KASP (Kompetitive Allele Specific PCR) markers, validates them using call rates, cluster plots and positive controls, and supports breeding decisions with foreground selection, trait introgression heatmaps and recurrent parent proportion (RPP) calculations. All tools are available as R functions and through an interactive Shiny application.">
+<meta property="og:description" content="Bridges pangenome-scale variant discovery and crop breeding in a unified, crop-agnostic platform. Queries Parquet databases of snpEff-annotated variants, locally through DuckDB or through a web API, to find putative causal variants in candidate genes or genomic regions. Integrates pangenome-characterized introgression lines (PCILs) as carrier and control pairs to test candidate variants and accelerate trait discovery. Designs functional KASP (Kompetitive Allele Specific PCR) markers, validates them using call rates, cluster plots and positive controls, and supports breeding decisions with foreground selection, trait introgression heatmaps and recurrent parent proportion (RPP) calculations. All tools are available as R functions and through an interactive Shiny application.">
 <meta property="og:image" content="https://awkena.github.io/panGenomeBreedr/logo.png">
 </head>
 <body>
@@ -58,8 +58,21 @@
 <!-- badges: start -->
 
 <p><code>panGenomeBreedr</code> (<code>panGB</code>) is conceptualized to be a unified, crop agnostic platform for pangenome-enabled breeding that follows standardized conventions for natural or causal variant analysis using pangenomes, marker design, and marker QC hypothesis testing (Figure 1). It seeks to simplify and enhance the use of pangenome resources in cultivar development.</p>
-<figure style="text-align: center;"><img src="reference/figures/workflow.png" width="800" alt="panGenomeBreedr marker design workflow"><figcaption><em>Fig. 1.</em> Conceptual workflow of the panGenomeBreedr (panGB) package for pangenome-enabled marker development. Using snpEff-annotated VCF files organized within a parquet-backed relational database, panGB enables querying for variants within candidate genes or user-defined genomic regions. It retrieves mutation annotations and predicted impacts from snpEff to identify putative causal variants (PCVs), which serve as the basis for designing functional trait-predictive markers. The package supports hypothesis-driven validation of these markers and also facilitates the design of additional marker types, including precision-introgression and background markers.
-</figcaption></figure><p>In its current development version, panGB provides customizable R functions for <strong>variant discovery from snpEff-annotated VCF files, KASP marker design, and marker validation</strong> (Steps 1–3 in Fig. 1).</p>
+<figure style="text-align: center;"><img src="reference/figures/workflow.png" width="800" alt="panGenomeBreedr workflow: discover variants, select PCILs, design KASP markers, validate markers and support breeding decisions"><figcaption><em>Fig. 1.</em> Conceptual workflow of the panGenomeBreedr (panGB) package for pangenome-enabled marker development and breeding decisions.
+</figcaption></figure><p>panGB provides customizable R functions for all five steps of the workflow (Fig. 1):</p>
+<ol style="list-style-type: decimal">
+<li>
+<strong>Discover variants.</strong> Query a Parquet database of snpEff-annotated variants for a candidate gene or region, and filter by predicted impact and allele frequency, to find putative causal variants (PCVs).</li>
+<li>
+<strong>Select PCILs.</strong> Pick pangenome-characterised introgression lines (PCILs) carrying a donor introgression over the target variant, plus the most similar lines without it, as test pairs.</li>
+<li>
+<strong>Design KASP markers</strong> for the prioritised variants against the reference genome.</li>
+<li>
+<strong>Validate markers</strong> on KASP plate data: check call rates and genotype clusters, and test whether controls of known genotype, such as PCIL pairs, are called as expected.</li>
+<li>
+<strong>Support breeding decisions</strong> on progeny genotypes: foreground selection, trait introgression testing and background recovery (RPP).</li>
+</ol>
+<p>Marker design, validation and decision support work for any crop. Variant discovery and PCIL selection currently use a curated sorghum database, but the functions are generic, so a database for any crop in the same Parquet schema can be used.</p>
 <p>To expand accessibility, <code>panGB</code> includes a user-friendly Shiny application, allowing non-R users to leverage its core features without requiring R programming experience.</p>
 <p>The SNP Viewer tool by LGC Genomics is limited to Windows platforms and lacks standardized conventions for visualizing positive controls in marker validation, making it difficult for users to conclusively assess marker performance. In contrast, <code>panGB</code> offers platform-independent tools for hypothesis testing, quality control (QC), and validation of KASP markers, addressing a key gap in existing visualization and validation workflows.</p>
 <p>Submit bug reports and feature suggestions, or track changes on the <a href="https://github.com/awkena/panGenomeBreedr/issues" class="external-link">issues page</a>.</p>
@@ -136,20 +149,8 @@
 </div>
 </div>
 <div class="section level1">
-<h1 id="current-functionality-of-pangb">Current Functionality of <code>panGB</code>
-<a class="anchor" aria-label="anchor" href="#current-functionality-of-pangb"></a>
+<h1 id="tutorial">Tutorial<a class="anchor" aria-label="anchor" href="#tutorial"></a>
 </h1>
-<p><code>panGB</code> currently provides functionality for the following key tasks:</p>
-<ol style="list-style-type: decimal">
-<li><p><strong>Variant discovery</strong><br>
-Identify variants within candidate genes or any user-defined genomic interval using <em>snpEff</em>-annotated VCF files.</p></li>
-<li><p><strong>KASP marker design</strong><br>
-Generate allele-specific markers targeting either causal variants or any variant of interest.</p></li>
-<li><p><strong>Marker validation and QC visualization</strong><br>
-Produce quality control plots and perform hypothesis-driven evaluations to assess marker reliability.</p></li>
-<li><p><strong>Decision-support for trait introgression</strong><br>
-Guide marker-assisted backcrossing by profiling foreground, background, and precision-introgression markers to support selection decisions.</p></li>
-</ol>
 <p>👉 For a full tutorial and worked example, check out the <a href="https://awkena.github.io/panGenomeBreedr/articles/panGenomeBreedr_Workflows.html">panGenomeBreedr Workflow vignette</a>.</p>
 <div class="section level2">
 <h2 id="troubleshooting">Troubleshooting<a class="anchor" aria-label="anchor" href="#troubleshooting"></a>
