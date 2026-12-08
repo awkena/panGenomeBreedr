@@ -21,9 +21,16 @@ Authors@R: c(person("Alexander Wireko", "Kena", email = "alex.kena24@gmail.com",
          person("Geoffrey", "Preston Morris", email = "geoff.morris@colostate.edu", 
          role = c("ctb", "fnd", "rev")))
 Maintainer: Alexander Wireko Kena <alex.kena24@gmail.com>
-Description: A unified platform for pangenome-enabled breeding that follows 
-    standardized conventions for natural or casual variant analysis using pangenomes,
-    marker design, and marker QC visualizations.
+Description: Tools for pangenome-enabled crop breeding, from variant discovery
+    to breeding decisions. Queries 'Parquet' databases of 'snpEff'-annotated
+    variants, locally through 'DuckDB' or through a web API, to find putative
+    causal variants in candidate genes or genomic regions. Selects
+    pangenome-characterized introgression lines (PCILs) as carrier and control
+    pairs, designs 'KASP' (Kompetitive Allele Specific PCR) markers, and
+    validates them using call rates, cluster plots and positive controls.
+    Supports breeding decisions with foreground selection, trait introgression
+    heatmaps and recurrent parent proportion (RPP) calculations. Includes a
+    'Shiny' application for users who do not program in R.
 License: GPL (>= 3)
 Encoding: UTF-8
 LazyData: true

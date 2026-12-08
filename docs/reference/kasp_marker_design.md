@@ -93,7 +93,7 @@ alignment to the reference genome.
 ## Details
 
 This function provides the intertek sequence to be used for marker
-development for the selected casual variants. It provides all the
+development for the selected causal variants. It provides all the
 information of allele and location to fill Intertek form.It needs a vcf
 file of variants calls, and a genome sequence of the target crop in
 fasta format. It can now process multiple markers in a single call.

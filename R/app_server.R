@@ -6,43 +6,25 @@
 #' @noRd
 #'
 app_server <- function(input, output, session) {
-  #------ server side for site redirecting to vignette-------#
-  #- variant discovery
-  observeEvent(input$btn_variant_discovery, {
-    session$sendCustomMessage(
-      'open_link',
-      list(
-        url = 'https://awkena.github.io/panGenomeBreedr/articles/panGenomeBreedr_Workflows.html#variant-discovery'
-      )
-    )
+  #------ Home page: step cards open their tabs; the guide opens the vignette -------#
+  home_tabs <- c(
+    btn_variant_discovery = "Variant Discovery",
+    btn_pcil = "Variant Discovery", # PCIL Selection is reached from a variant query
+    btn_kasp_marker = "KASP Marker Design",
+    btn_marker_validation = "kasp_validation",
+    btn_introgression = "Trait Introgression Hypothesis Testing"
+  )
+  lapply(names(home_tabs), function(btn) {
+    observeEvent(input[[btn]], {
+      bslib::nav_select(id = "nav_bar", selected = home_tabs[[btn]])
+    })
   })
 
-  #- kasp marker design.
-  observeEvent(input$btn_kasp_marker, {
+  observeEvent(input$btn_read_guide, {
     session$sendCustomMessage(
       'open_link',
       list(
-        url = 'https://awkena.github.io/panGenomeBreedr/articles/panGenomeBreedr_Workflows.html#kasp-marker-design'
-      )
-    )
-  })
-
-  #- marker validation
-  observeEvent(input$btn_marker_validation, {
-    session$sendCustomMessage(
-      'open_link',
-      list(
-        url = 'https://awkena.github.io/panGenomeBreedr/articles/panGenomeBreedr_Workflows.html#kasp-marker-validation'
-      )
-    )
-  })
-
-  #- decision support tool
-  observeEvent(input$btn_introgression, {
-    session$sendCustomMessage(
-      'open_link',
-      list(
-        url = 'https://awkena.github.io/panGenomeBreedr/articles/panGenomeBreedr_Workflows.html#decision-support-for-trait-introgression-and-mabc'
+        url = 'https://awkena.github.io/panGenomeBreedr/articles/panGenomeBreedr_Workflows.html'
       )
     )
   })
