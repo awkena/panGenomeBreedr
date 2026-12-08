@@ -1,6 +1,6 @@
 Package: panGenomeBreedr
 Type: Package
-Title: Helpers for Pangenome-Enabled Crop Breeding
+Title: Tools for Pangenome-Scale Breeding and Trait Discovery
 Version: 0.1.0
 Authors@R: c(person("Alexander Wireko", "Kena", email = "alex.kena24@gmail.com", 
          role = c("aut", "cre"), comment = c(ORCID = "0000-0003-3385-4945")),
@@ -21,9 +21,13 @@ Authors@R: c(person("Alexander Wireko", "Kena", email = "alex.kena24@gmail.com",
          person("Geoffrey", "Preston Morris", email = "geoff.morris@colostate.edu", 
          role = c("ctb", "fnd", "rev")))
 Maintainer: Alexander Wireko Kena <alex.kena24@gmail.com>
-Description: A unified platform for pangenome-enabled breeding that follows 
-    standardized conventions for natural or casual variant analysis using pangenomes,
-    marker design, and marker QC visualizations.
+Description: Bridges pangenome-scale variant discovery and breeding in a
+    unified, crop-agnostic platform. Replaces flat-file variant bottlenecks
+    with high-performance 'DuckDB' and 'Parquet' database querying and
+    integrates pangenome-characterized introgression lines (PCILs) to
+    accelerate trait discovery. Enables functional KASP marker design,
+    validation, and breeding decision support through both programmatic R
+    tools and an interactive 'Shiny' application.
 License: GPL (>= 3)
 Encoding: UTF-8
 LazyData: true
