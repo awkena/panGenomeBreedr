@@ -94,14 +94,21 @@ required:
 
 First, ensure all existing packages are up to date.
 
+``` r
+# Install panGenomeBreedr
+
+install.packages("panGenomeBreedr")
+```
+
 You can install the development version of `panGenomeBreedr` from
 [GitHub](https://github.com/awkena/panGenomeBreedr) with:
 
 ``` r
-# Install panGenomeBreedr
-if (!require("devtools")) install.packages("devtools")
+# Install the development version of panGenomeBreedr
 
-devtools::install_github("awkena/panGenomeBreedr")
+if (!require("pak")) install.packages("pak")
+
+pak::pak("awkena/panGenomeBreedr")
 ```
 
 ### Installing Bioconductor dependency packages
