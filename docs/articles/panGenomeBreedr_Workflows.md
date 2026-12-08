@@ -751,7 +751,7 @@ retrieves six related tables in a single call:
 
 The package’s bundled example database (the same `pangenome_scale_db`
 used throughout this vignette) includes a small PCIL data slice, so the
-walkthrough below runs entirely offline. Set
+walk through below runs entirely offline. Set
 `connect_db_mode = 'online'` instead to query the full public **Curated
 Sorghum Pangenome-Scale Variant Resource**.
 
