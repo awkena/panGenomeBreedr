@@ -44,10 +44,10 @@ Kena A, Tetteh I, Cruet Burgos C (2026). *panGenomeBreedr: Tools for
 Pangenome-Scale Breeding and Trait Discovery*. R package version 0.1.0,
 <https://awkena.github.io/panGenomeBreedr/>.
 
-@Manual{,\
-  title = {panGenomeBreedr: Tools for Pangenome-Scale Breeding and Trait Discovery},\
-  author = {Alexander Wireko Kena and Israel Tawiah Tetteh and Clara {Cruet Burgos}},\
-  year = {2026},\
-  note = {R package version 0.1.0},\
-  url = {https://awkena.github.io/panGenomeBreedr/},\
-}
+    @Manual{,
+      title = {panGenomeBreedr: Tools for Pangenome-Scale Breeding and Trait Discovery},
+      author = {Alexander Wireko Kena and Israel Tawiah Tetteh and Clara {Cruet Burgos}},
+      year = {2026},
+      note = {R package version 0.1.0},
+      url = {https://awkena.github.io/panGenomeBreedr/},
+    }
