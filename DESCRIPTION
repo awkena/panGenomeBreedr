@@ -1,6 +1,6 @@
 Package: panGenomeBreedr
 Type: Package
-Title: Helpers for Pangenome-Enabled Crop Breeding
+Title: Tools for Pangenome-Scale Breeding and Trait Discovery
 Version: 0.1.0
 Authors@R: c(person("Alexander Wireko", "Kena", email = "alex.kena24@gmail.com", 
          role = c("aut", "cre"), comment = c(ORCID = "0000-0003-3385-4945")),
@@ -21,16 +21,18 @@ Authors@R: c(person("Alexander Wireko", "Kena", email = "alex.kena24@gmail.com",
          person("Geoffrey", "Preston Morris", email = "geoff.morris@colostate.edu", 
          role = c("ctb", "fnd", "rev")))
 Maintainer: Alexander Wireko Kena <alex.kena24@gmail.com>
-Description: Tools for pangenome-enabled crop breeding, from variant discovery
-    to breeding decisions. Queries 'Parquet' databases of 'snpEff'-annotated
-    variants, locally through 'DuckDB' or through a web API, to find putative
-    causal variants in candidate genes or genomic regions. Selects
-    pangenome-characterized introgression lines (PCILs) as carrier and control
-    pairs, designs 'KASP' (Kompetitive Allele Specific PCR) markers, and
-    validates them using call rates, cluster plots and positive controls.
-    Supports breeding decisions with foreground selection, trait introgression
-    heatmaps and recurrent parent proportion (RPP) calculations. Includes a
-    'Shiny' application for users who do not program in R.
+Description: Bridges pangenome-scale variant discovery and crop breeding in a
+    unified, crop-agnostic platform. Queries 'Parquet' databases of
+    'snpEff'-annotated variants, locally through 'DuckDB' or through a web
+    API, to find putative causal variants in candidate genes or genomic
+    regions. Integrates pangenome-characterized introgression lines (PCILs)
+    as carrier and control pairs to test candidate variants and accelerate
+    trait discovery. Designs functional 'KASP' (Kompetitive Allele Specific
+    PCR) markers, validates them using call rates, cluster plots and
+    positive controls, and supports breeding decisions with foreground
+    selection, trait introgression heatmaps and recurrent parent proportion
+    (RPP) calculations. All tools are available as R functions and through
+    an interactive 'Shiny' application.
 License: GPL (>= 3)
 Encoding: UTF-8
 LazyData: true
