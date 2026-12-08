@@ -89,11 +89,18 @@ required:
 
 First, ensure all existing packages are up to date.
 
+``` r
+# Install panGenomeBreedr
+
+installed.packages("panGenomeBreedr")
+```
+
 You can install the development version of `panGenomeBreedr` from
 [GitHub](https://github.com/awkena/panGenomeBreedr) with:
 
 ``` r
-# Install panGenomeBreedr
+# Install the development version of panGenomeBreedr
+
 if (!require("devtools")) install.packages("devtools")
 
 devtools::install_github("awkena/panGenomeBreedr")
