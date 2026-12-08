@@ -87,24 +87,20 @@ required:
 
 First, ensure all existing packages are up to date.
 
-``` r
-
-# Install panGenomeBreedr
-
-install.packages("panGenomeBreedr")
-```
+\
+`# Install panGenomeBreedr`\
+\
+[`install.packages`](https://rdrr.io/r/utils/install.packages.html)`(``"panGenomeBreedr"``)`
 
 You can install the development version of `panGenomeBreedr` from
 [GitHub](https://github.com/awkena/panGenomeBreedr) with:
 
-``` r
-
-# Install the development version of panGenomeBreedr
-
-if (!require("pak")) install.packages("pak")
-
-pak::pak("awkena/panGenomeBreedr")
-```
+\
+`# Install the development version of panGenomeBreedr`\
+\
+`if`` ``(``!`[`require`](https://rdrr.io/r/base/library.html)`(`[`"pak"`](https://pak.r-lib.org/)`)``)`` `[`install.packages`](https://rdrr.io/r/utils/install.packages.html)`(``"pak"``)`\
+\
+`pak``::`[`pak`](https://pak.r-lib.org/reference/pak.html)`(``"awkena/panGenomeBreedr"``)`
 
 ### Installing Bioconductor dependency packages
 
@@ -145,26 +141,7 @@ To launch the app, simply run the following command in your R console:
 
 This will open the panGB application in your default web browser.
 
-# Current Functionality of `panGB`
-
-`panGB` currently provides functionality for the following key tasks:
-
-1.  **Variant discovery**\
-    Identify variants within candidate genes or any user-defined genomic
-    interval using *snpEff*-annotated VCF files.
-
-2.  **KASP marker design**\
-    Generate allele-specific markers targeting either causal variants or
-    any variant of interest.
-
-3.  **Marker validation and QC visualization**\
-    Produce quality control plots and perform hypothesis-driven
-    evaluations to assess marker reliability.
-
-4.  **Decision-support for trait introgression**\
-    Guide marker-assisted backcrossing by profiling foreground,
-    background, and precision-introgression markers to support selection
-    decisions.
+# Tutorial
 
 👉 For a full tutorial and worked example, check out the
 [panGenomeBreedr Workflow
