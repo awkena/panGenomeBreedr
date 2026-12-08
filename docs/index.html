@@ -55,7 +55,7 @@
 </h1>
 </div>
 <!-- badges: start -->
-<!-- badges: end -->
+
 <p><code>panGenomeBreedr</code> (<code>panGB</code>) is conceptualized to be a unified, crop agnostic platform for pangenome-enabled breeding that follows standardized conventions for natural or causal variant analysis using pangenomes, marker design, and marker QC hypothesis testing (Figure 1). It seeks to simplify and enhance the use of pangenome resources in cultivar development.</p>
 <figure style="text-align: center;"><img src="reference/figures/workflow.png" width="800" alt="panGenomeBreedr marker design workflow"><figcaption><em>Fig. 1.</em> Conceptual workflow of the panGenomeBreedr (panGB) package for pangenome-enabled marker development. Using snpEff-annotated VCF files organized within a parquet-backed relational database, panGB enables querying for variants within candidate genes or user-defined genomic regions. It retrieves mutation annotations and predicted impacts from snpEff to identify putative causal variants (PCVs), which serve as the basis for designing functional trait-predictive markers. The package supports hypothesis-driven validation of these markers and also facilitates the design of additional marker types, including precision-introgression and background markers.
 </figcaption></figure><p>In its current development version, panGB provides customizable R functions for <strong>variant discovery from snpEff-annotated VCF files, KASP marker design, and marker validation</strong> (Steps 1–3 in Fig. 1).</p>
@@ -221,7 +221,13 @@ Guide marker-assisted backcrossing by profiling foreground, background, and prec
 </ul>
 </div>
 
-
+<div class="dev-status">
+<h2 data-toc-skip>Dev status</h2>
+<ul class="list-unstyled">
+<li><a href="https://app.codecov.io/gh/awkena/panGenomeBreedr" class="external-link"><img src="https://codecov.io/gh/awkena/panGenomeBreedr/graph/badge.svg" alt="Codecov test coverage"></a></li>
+<li><a href="https://github.com/awkena/panGenomeBreedr/actions/workflows/R-CMD-check.yaml" class="external-link"><img src="https://github.com/awkena/panGenomeBreedr/actions/workflows/R-CMD-check.yaml/badge.svg" alt="R-CMD-check"></a></li>
+</ul>
+</div>
 
   </aside>
 </div>

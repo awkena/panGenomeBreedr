@@ -1082,9 +1082,9 @@ the reference genome used for KASP marker design.
 The required sequence for submission to Intertek for the designed KASP
 marker is shown in Table 11.
 
-[TABLE]
-
-Table 11: Intertek-formatted table for KASP markers. {.table}
+| S/no | SNP Name\* | Alternative ID | SNP\* | Sequence\* | Trait | Gene/QTL | Chromosome Number | Chromosome Position | Reference Allele | Alternative Allele | Owner\* | Published/Restricted\* | Reference | SNP Geographical/Strain Relevance | Comments |
+|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|
+| 1 | Sbv5.1_05_75106156_I |  | GTAT/- | `AACCACCGCCACTTCACCGCCGGCGCCGGGGACGACGGCTGCTGGCGCAGAGTAGCAAGTAGTAGTACTCATGCTGCTGCCTGCTGGTGTGTTTCGTATC[GTAT/-]GTAGGTGCCTATAAGAGTTTACATGCATGCATCAAAACTAAGGATCCCTCAATGTATGCATGACAGTTCAAAGAAGGCAACAAGGAAGAATTGCTTGCAT` | Stay-green | lgs1 | 05 | 75106156 | GTAT | \- | Green Evolution | Restricted |  |  |  |
 
 ## KASP Marker Validation
 

@@ -17,6 +17,8 @@ knitr::opts_chunk$set(
 # panGenomeBreedr <img src="man/figures/logo.png" align="right" height="139" alt="" />
 
 <!-- badges: start -->
+[![Codecov test coverage](https://codecov.io/gh/awkena/panGenomeBreedr/graph/badge.svg)](https://app.codecov.io/gh/awkena/panGenomeBreedr)
+[![R-CMD-check](https://github.com/awkena/panGenomeBreedr/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/awkena/panGenomeBreedr/actions/workflows/R-CMD-check.yaml)
 <!-- badges: end -->
 
 `panGenomeBreedr` (`panGB`) is conceptualized to be a unified, crop agnostic platform for pangenome-enabled breeding that follows standardized conventions for natural or causal variant analysis using pangenomes, marker design, and marker QC hypothesis testing (Figure 1). It seeks to simplify and enhance the use of pangenome resources in cultivar development.  

@@ -1,5 +1,6 @@
 test_that("extract_variant() extracts variants from tabix-indexed VCF for a gene", {
-  skip_on_cran()
+  #skip_on_cran()
+  skip_if_offline()  # Skip if there's no internet access
   skip_if_not_installed("rtracklayer")
   skip_if_not_installed("Rsamtools")
   skip_if_not_installed("GenomicRanges")
